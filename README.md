@@ -36,8 +36,7 @@ Le livrable consiste en une application Web centralisée permettant d'analyser l
 ├── src/                  # Code source de l'application (Architecture MVC)
 │   ├── controllers/      # Contrôleurs de l'application
 │   ├── models/           # Modèles de données et parseurs de logs
-│   ├── routes/           # Gestion des routes Web
-│   └── views/            # Vues HTML / EJS (IHM)
+│   └── Webapplication/   #  HTML / CSS
 ├── tests/                # Jeux de tests unitaires et d'intégration
 ├── README.md             # Ce fichier de documentation
 └── package.json          # Dépendances et scripts du projet
