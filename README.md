@@ -2,7 +2,7 @@
 
 ## 📋 Présentation du Projet
 
-Ce projet s'inscrit dans le cadre de la **SAE 502** (BUT Informatique). L'objectif est d'appliquer une méthode de projet informatique rigoureuse suivant le cycle de vie normalisé **Unified Process (UP)**, avec une approche agile, incrémentale et itérative.
+Ce projet s'inscrit dans le cadre de la **SAE 502** (BUT R&T). L'objectif est d'appliquer une méthode de projet informatique rigoureuse suivant le cycle de vie normalisé **Unified Process (UP)**, avec une approche agile, incrémentale et itérative.
 
 Le livrable consiste en une application Web centralisée permettant d'analyser les fichiers de logs de serveurs (prioritairement les serveurs Web Apache - formats Common/Combined), d'afficher les données sous forme de tableaux structurés, de calculer des statistiques d'utilisation et de détecter des requêtes sensibles ou des intrusions potentielles.
 
