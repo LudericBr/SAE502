@@ -1,12 +1,23 @@
 # SAE 502 - Cycle de Vie Logiciel & Analyse de Logs
 
-## 📋 Présentation du Projet
+## Table des matières
+
+1. [Présentation du Projet](#1-presentation-du-projet)
+2. [Stack Technique (Exemple d'environnement)](#2-stack-technique-exemple-denvironnement)
+3. [Structure du Dépôt](#3-structure-du-depot)
+4. [Fonctionnalités Principales](#4-fonctionnalites-principales)
+5. [Rôles de l'Équipe](#5-roles-de-lequipe)
+6. [Avancement et Cycles du Projet (Unified Process)](#6-avancement-et-cycles-du-projet-unified-process)
+
+
+
+## 1. Présentation du Projet
 
 Ce projet s'inscrit dans le cadre de la **SAE 502** (BUT R&T). L'objectif est d'appliquer une méthode de projet informatique rigoureuse suivant le cycle de vie normalisé **Unified Process (UP)**, avec une approche agile, incrémentale et itérative.
 
 Le livrable consiste en une application Web centralisée permettant d'analyser les fichiers de logs de serveurs (prioritairement les serveurs Web Apache - formats Common/Combined), d'afficher les données sous forme de tableaux structurés, de calculer des statistiques d'utilisation et de détecter des requêtes sensibles ou des intrusions potentielles.
 
-## 🛠️ Stack Technique (Exemple d'environnement)
+## 2. Stack Technique (Exemple d'environnement)
 
 * **Backend :** Node.js / Fastify (ou framework MVC équivalent)
 * **Frontend :** HTML5, CSS3 (ou templates EJS / React)
@@ -14,7 +25,7 @@ Le livrable consiste en une application Web centralisée permettant d'analyser l
 * **Modélisation UML :** Modelio ou BoUML (Diagrammes de cas d'utilisation, de séquence, de classes)
 * **Environnement de test :** Machines virtuelles (KVM/QEMU / VirtualBox) sous Linux avec serveur Apache.
 
-## 📂 Structure du Dépôt
+## 3. Structure du Dépôt
 
 ```
 /
@@ -32,7 +43,7 @@ Le livrable consiste en une application Web centralisée permettant d'analyser l
 └── package.json          # Dépendances et scripts du projet
 ```
 
-## 🚀 Fonctionnalités Principales
+## 4. Fonctionnalités Principales
 
 1. **Import et Parsing de Logs :** Lecture et traitement modulaire des fichiers `access.log` d'Apache.
 2. **Visualisation Tabulaire :** Affichage des logs sur une page Web structurée (chaque ligne correspond à une entrée de log, chaque colonne à un champ : IP, date, méthode, URL, statut, etc.).
@@ -41,14 +52,14 @@ Le livrable consiste en une application Web centralisée permettant d'analyser l
    * Fréquence des navigateurs et systèmes d'exploitation (User-Agent).
 4. **Détection d'Intrusions :** Identification et mise en avant des requêtes suspectes ou sensibles (erreurs 403/500 récurrentes, tentatives d'attaques).
 
-## 👥 Rôles de l'Équipe
+## 5. Rôles de l'Équipe
 
 * **Coordonnateur :** Planification, suivi des tâches et des cycles (Gantt).
 * **Analyste :** Conception architecturale (MVC), modélisation UML et définition des jeux de tests.
 * **Développeur :** Implémentation du code source et réalisation des tests unitaires.
 * **Testeur :** Validation des tests d'intégration et vérification de la conformité avec les besoins client.
 
-## 📅 Avancement et Cycles du Projet (Unified Process)
+## 6. Avancement et Cycles du Projet (Unified Process)
 
 *(Indicateurs d'état : ✅ Terminé, 🟡 En cours, ⏳ À venir)*
 
