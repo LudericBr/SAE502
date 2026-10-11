@@ -234,6 +234,7 @@
             logs.forEach(log => {
                 const tr = document.createElement('tr');
                 tr.className = `bg-white border-b hover:bg-gray-50 ${log.isSensitive ? 'bg-red-50/40 hover:bg-red-50' : ''}`;
+                
                 const dateStr = log.date.toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'});
                 
                 let statusColor = 'bg-green-100 text-green-800';
