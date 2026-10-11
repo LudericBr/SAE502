@@ -7,6 +7,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Importation de Chart.js pour les graphiques -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
         .table-container::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -18,13 +20,13 @@
 <body class="flex h-screen overflow-hidden text-gray-800">
 
     <!-- Sidebar -->
-    <aside class="w-64 bg-slate-900 text-white flex flex-col hidden md:flex">
+    <aside class="w-64 bg-slate-900 text-white flex flex-col hidden md:flex shrink-0">
         <div class="h-16 flex items-center px-6 border-b border-slate-700">
             <i class="fa-solid fa-shield-halved text-blue-400 text-xl mr-3"></i>
             <span class="text-lg font-bold tracking-wider">SecurLog Admin</span>
         </div>
         <nav class="flex-1 px-4 py-6 space-y-2">
-            <a href="Maquette interactive.html" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-lg">
+            <a href="tableau_de_bord.html" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-lg">
                 <i class="fa-solid fa-chart-line w-6"></i>
                 <span class="font-medium">Tableau de bord</span>
             </a>
@@ -32,11 +34,11 @@
                 <i class="fa-solid fa-server w-6"></i>
                 <span class="font-medium">Configuration Serveurs</span>
             </a>
-            <a href="#" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+            <a href="fichier_logs.html" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
                 <i class="fa-solid fa-file-lines w-6"></i>
                 <span class="font-medium">Fichiers Logs</span>
             </a>
-            <a href="#" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+            <a href="Alertes_intrusion.html" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
                 <i class="fa-solid fa-bell w-6"></i>
                 <span class="font-medium">Alertes Intrusion</span>
             </a>
@@ -55,7 +57,7 @@
     <!-- Main Content -->
     <main class="flex-1 flex flex-col h-screen overflow-hidden">
         <!-- Header -->
-        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10">
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10 shrink-0">
             <div class="flex items-center">
                 <button class="md:hidden text-gray-500 hover:text-gray-700 mr-4">
                     <i class="fa-solid fa-bars text-xl"></i>
@@ -84,9 +86,9 @@
                     </h2>
                     <span class="text-sm px-2 py-1 bg-green-100 text-green-700 rounded-md font-medium">Temps Réel</span>
                 </div>
-                <div class="table-container max-h-80 overflow-y-auto">
+                <div class="table-container max-h-[30vh] overflow-y-auto">
                     <table class="w-full text-sm text-left text-gray-500">
-                        <thead class="text-xs text-gray-700 uppercase bg-gray-100 sticky top-0 shadow-sm">
+                        <thead class="text-xs text-gray-700 uppercase bg-gray-100 sticky top-0 shadow-sm z-10">
                             <tr>
                                 <th scope="col" class="px-6 py-3">Adresse IP</th>
                                 <th scope="col" class="px-6 py-3">Date & Heure</th>
@@ -102,66 +104,58 @@
                 </div>
             </section>
 
-            <!-- SECTION 2 : Statistiques et Détections -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- SECTION 2 : Statistiques et Détections (Nouvelle disposition avec graphiques) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 
-                <!-- Sous-section : Adresse IP / Fréquence -->
-                <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                    <div class="px-5 py-4 border-b border-gray-200 bg-gray-50">
+                <!-- 1. Adresse IP / Fréquence (Tableau) -->
+                <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden lg:col-span-1 flex flex-col">
+                    <div class="px-5 py-4 border-b border-gray-200 bg-gray-50 shrink-0">
                         <h2 class="text-md font-semibold text-gray-800">
-                            <i class="fa-solid fa-network-wired text-blue-500 mr-2"></i> Adresse IP / Fréquence
+                            <i class="fa-solid fa-network-wired text-blue-500 mr-2"></i> Top IP
                         </h2>
                     </div>
-                    <div class="table-container max-h-64 overflow-y-auto p-4">
+                    <div class="table-container flex-1 overflow-y-auto p-4 max-h-[250px]">
                         <table class="w-full text-sm text-left text-gray-500">
-                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-                                <tr>
-                                    <th scope="col" class="px-4 py-2 rounded-l-lg">Adresse IP</th>
-                                    <th scope="col" class="px-4 py-2 rounded-r-lg text-right">Fréquence</th>
-                                </tr>
-                            </thead>
-                            <tbody id="ip-stats-body">
+                            <tbody id="ip-stats-body" class="divide-y divide-gray-100">
                                 <!-- Les données seront injectées ici -->
                             </tbody>
                         </table>
                     </div>
                 </section>
 
-                <!-- Sous-section : Navigateur / Fréquence -->
-                <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                    <div class="px-5 py-4 border-b border-gray-200 bg-gray-50">
+                <!-- 2. Graphique : Navigateurs (Doughnut) -->
+                <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden lg:col-span-1 flex flex-col">
+                    <div class="px-5 py-4 border-b border-gray-200 bg-gray-50 shrink-0">
                         <h2 class="text-md font-semibold text-gray-800">
-                            <i class="fa-brands fa-chrome text-yellow-500 mr-2"></i> Navigateur / Fréquence
+                            <i class="fa-brands fa-chrome text-yellow-500 mr-2"></i> Navigateurs
                         </h2>
                     </div>
-                    <div class="table-container max-h-64 overflow-y-auto p-4">
-                        <table class="w-full text-sm text-left text-gray-500">
-                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
-                                <tr>
-                                    <th scope="col" class="px-4 py-2 rounded-l-lg">Navigateur</th>
-                                    <th scope="col" class="px-4 py-2">Part</th>
-                                    <th scope="col" class="px-4 py-2 rounded-r-lg text-right">Occurrences</th>
-                                </tr>
-                            </thead>
-                            <tbody id="browser-stats-body">
-                                <!-- Les données seront injectées ici -->
-                            </tbody>
-                        </table>
+                    <div class="p-4 flex-1 flex items-center justify-center relative min-h-[200px]">
+                        <canvas id="browserChart"></canvas>
                     </div>
                 </section>
 
-                <!-- Sous-section : Détection de requêtes sensibles -->
-                <section class="bg-white rounded-xl shadow-sm border border-red-200 overflow-hidden lg:col-span-1">
-                    <div class="px-5 py-4 border-b border-red-200 bg-red-50 flex justify-between items-center">
+                <!-- 3. Graphique : Statuts HTTP (Pie) -->
+                <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden lg:col-span-1 flex flex-col">
+                    <div class="px-5 py-4 border-b border-gray-200 bg-gray-50 shrink-0">
+                        <h2 class="text-md font-semibold text-gray-800">
+                            <i class="fa-solid fa-chart-pie text-emerald-500 mr-2"></i> Statuts HTTP
+                        </h2>
+                    </div>
+                    <div class="p-4 flex-1 flex items-center justify-center relative min-h-[200px]">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- 4. Détection de requêtes sensibles (Alertes) -->
+                <section class="bg-white rounded-xl shadow-sm border border-red-200 overflow-hidden lg:col-span-1 flex flex-col">
+                    <div class="px-5 py-4 border-b border-red-200 bg-red-50 flex justify-between items-center shrink-0">
                         <h2 class="text-md font-semibold text-red-800">
-                            <i class="fa-solid fa-triangle-exclamation text-red-600 mr-2"></i> Requêtes Sensibles
+                            <i class="fa-solid fa-triangle-exclamation text-red-600 mr-2"></i> Menaces
                         </h2>
                         <span id="alert-count" class="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">0</span>
                     </div>
-                    <div class="p-4 bg-red-50/30 text-xs text-red-700 border-b border-red-100">
-                        <i class="fa-solid fa-circle-info mr-1"></i> Analyse métier : Détection de tentatives d'accès à des fichiers critiques ou d'injections.
-                    </div>
-                    <div class="table-container max-h-[190px] overflow-y-auto p-2">
+                    <div class="table-container flex-1 overflow-y-auto p-2 bg-red-50/10 max-h-[250px]">
                         <div id="sensitive-alerts-container" class="space-y-2">
                             <!-- Les alertes seront injectées ici -->
                         </div>
@@ -173,7 +167,7 @@
     </main>
 
     <script>
-        // Configuration des générateurs de données factices
+        // Configuration des générateurs de données
         const ips = ['192.168.1.10', '192.168.1.45', '10.0.0.5', '172.16.254.1', '8.8.8.8', '45.22.12.90', '192.168.1.105', '203.0.113.42', '198.51.100.2'];
         const browsers = [
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/114.0.0.0', 
@@ -218,7 +212,7 @@
                 let browserName = 'Inconnu';
                 if(browserRaw.includes('Chrome')) browserName = 'Chrome';
                 else if(browserRaw.includes('Firefox')) browserName = 'Firefox';
-                else if(browserRaw.includes('Safari') && !browserRaw.includes('Chrome')) browserName = 'Safari';
+                else if(browserRaw.includes('Safari')) browserName = 'Safari';
 
                 logs.push({
                     ip: getRandomElement(ips),
@@ -233,10 +227,10 @@
             return logs.sort((a, b) => b.date - a.date);
         }
 
+        // 1. Table Principale
         function renderLogTable(logs) {
             const tbody = document.getElementById('log-table-body');
             tbody.innerHTML = '';
-
             logs.forEach(log => {
                 const tr = document.createElement('tr');
                 tr.className = `bg-white border-b hover:bg-gray-50 ${log.isSensitive ? 'bg-red-50/40 hover:bg-red-50' : ''}`;
@@ -252,15 +246,14 @@
                     <td class="px-6 py-3 font-medium text-gray-900">${log.ip}</td>
                     <td class="px-6 py-3">${dateStr}</td>
                     <td class="px-6 py-3 font-mono text-xs ${log.isSensitive ? 'text-red-600 font-bold' : 'text-gray-600'}">${log.request}</td>
-                    <td class="px-6 py-3">
-                        <span class="px-2.5 py-0.5 rounded text-xs font-medium ${statusColor}">${log.status}</span>
-                    </td>
+                    <td class="px-6 py-3"><span class="px-2.5 py-0.5 rounded text-xs font-medium ${statusColor}">${log.status}</span></td>
                     <td class="px-6 py-3">${log.size}</td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
+        // 2. Statistiques IP
         function renderIPStats(logs) {
             const freqMap = {};
             logs.forEach(log => { freqMap[log.ip] = (freqMap[log.ip] || 0) + 1; });
@@ -269,11 +262,10 @@
             
             sortedIPs.forEach(([ip, count], index) => {
                 const tr = document.createElement('tr');
-                tr.className = "bg-white border-b hover:bg-gray-50";
                 const isTop = index === 0;
                 tr.innerHTML = `
-                    <td class="px-4 py-3 font-medium ${isTop ? 'text-blue-600' : 'text-gray-900'}">${ip}</td>
-                    <td class="px-4 py-3 text-right">
+                    <td class="px-4 py-2 font-medium ${isTop ? 'text-blue-600' : 'text-gray-900'}">${ip}</td>
+                    <td class="px-4 py-2 text-right">
                         <span class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none ${isTop ? 'text-white bg-blue-600' : 'text-gray-600 bg-gray-100'} rounded-full">${count}</span>
                     </td>
                 `;
@@ -281,30 +273,62 @@
             });
         }
 
-        function renderBrowserStats(logs) {
-            const freqMap = {};
-            const total = logs.length;
-            logs.forEach(log => { freqMap[log.browser] = (freqMap[log.browser] || 0) + 1; });
-            const sortedBrowsers = Object.entries(freqMap).sort((a, b) => b[1] - a[1]);
-            const tbody = document.getElementById('browser-stats-body');
-            
-            sortedBrowsers.forEach(([browser, count]) => {
-                const percentage = Math.round((count / total) * 100);
-                const tr = document.createElement('tr');
-                tr.className = "bg-white border-b hover:bg-gray-50";
-                tr.innerHTML = `
-                    <td class="px-4 py-3 font-medium text-gray-900">${browser}</td>
-                    <td class="px-4 py-3 w-1/2">
-                        <div class="w-full bg-gray-200 rounded-full h-2.5">
-                            <div class="bg-yellow-400 h-2.5 rounded-full" style="width: ${percentage}%"></div>
-                        </div>
-                    </td>
-                    <td class="px-4 py-3 text-right text-gray-600 font-semibold">${count} <span class="text-xs text-gray-400 font-normal">(${percentage}%)</span></td>
-                `;
-                tbody.appendChild(tr);
+        // 3. Graphiques Chart.js
+        function renderCharts(logs) {
+            // Préparation des données Navigateurs
+            const browserMap = {};
+            // Préparation des données Statuts HTTP
+            const statusMap = { 'Succès (200)': 0, 'Redirection (30x)': 0, 'Erreur Client (40x)': 0, 'Erreur Serveur (50x)': 0 };
+
+            logs.forEach(log => {
+                // Remplissage Browser
+                browserMap[log.browser] = (browserMap[log.browser] || 0) + 1;
+                
+                // Remplissage Statuts
+                if(log.status === 200) statusMap['Succès (200)']++;
+                else if(log.status >= 300 && log.status < 400) statusMap['Redirection (30x)']++;
+                else if(log.status >= 400 && log.status < 500) statusMap['Erreur Client (40x)']++;
+                else if(log.status >= 500) statusMap['Erreur Serveur (50x)']++;
+            });
+
+            // Graphique Navigateurs (Doughnut)
+            const ctxBrowser = document.getElementById('browserChart').getContext('2d');
+            new Chart(ctxBrowser, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(browserMap),
+                    datasets: [{
+                        data: Object.values(browserMap),
+                        backgroundColor: ['#3b82f6', '#f97316', '#0ea5e9', '#94a3b8'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '70%',
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } }
+                }
+            });
+
+            // Graphique Statuts HTTP (Pie)
+            const ctxStatus = document.getElementById('statusChart').getContext('2d');
+            new Chart(ctxStatus, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(statusMap),
+                    datasets: [{
+                        data: Object.values(statusMap),
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } }
+                }
             });
         }
 
+        // 4. Alertes Sensibles
         function renderSensitiveAlerts(logs) {
             const sensitiveLogs = logs.filter(log => log.isSensitive);
             const container = document.getElementById('sensitive-alerts-container');
@@ -318,7 +342,7 @@
             sensitiveLogs.forEach(log => {
                 const dateStr = log.date.toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
                 const alertDiv = document.createElement('div');
-                alertDiv.className = "bg-white p-3 rounded border border-red-100 shadow-sm flex flex-col hover:border-red-300 transition-colors";
+                alertDiv.className = "bg-white p-3 rounded border border-red-100 shadow-sm flex flex-col hover:border-red-300 transition-colors mb-2";
                 
                 let threatType = "Accès non autorisé";
                 if(log.request.includes("wp-admin")) threatType = "Scan CMS (WordPress)";
@@ -345,7 +369,7 @@
             const mockLogs = generateMockLogs(150);
             renderLogTable(mockLogs);
             renderIPStats(mockLogs);
-            renderBrowserStats(mockLogs);
+            renderCharts(mockLogs);
             renderSensitiveAlerts(mockLogs);
         });
     </script>

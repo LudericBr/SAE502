@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fichiers Logs - SecurLog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        /* Scrollbar personnalisée pour le terminal sombre */
+        .terminal-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .terminal-scroll::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+        .terminal-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .terminal-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden text-gray-800">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col hidden md:flex">
+        <div class="h-16 flex items-center px-6 border-b border-slate-700">
+            <i class="fa-solid fa-shield-halved text-blue-400 text-xl mr-3"></i>
+            <span class="text-lg font-bold tracking-wider">SecurLog Admin</span>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a href="tableau_de_bord.html" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+                <i class="fa-solid fa-chart-line w-6"></i>
+                <span class="font-medium">Tableau de bord</span>
+            </a>
+            <a href="serveurs.html" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+                <i class="fa-solid fa-server w-6"></i>
+                <span class="font-medium">Configuration Serveurs</span>
+            </a>
+            <a href="Fichier_logs.html" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-lg">
+                <i class="fa-solid fa-file-lines w-6"></i>
+                <span class="font-medium">Fichiers Logs</span>
+            </a>
+            <a href="Alertes_intrusion.html" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+                <i class="fa-solid fa-bell w-6"></i>
+                <span class="font-medium">Alertes Intrusion</span>
+            </a>
+        </nav>
+        <div class="p-4 border-t border-slate-700">
+            <div class="flex items-center">
+                <img src="https://placehold.co/40x40/3b82f6/ffffff?text=AD" alt="Admin" class="w-10 h-10 rounded-full border-2 border-slate-600">
+                <div class="ml-3">
+                    <p class="text-sm font-medium">Admin Réseau</p>
+                    <p class="text-xs text-slate-400">Projet SAE</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden">
+        <!-- Header -->
+        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10 shrink-0">
+            <div class="flex items-center">
+                <h1 class="text-xl font-semibold text-gray-800">Explorateur de Logs</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button class="bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded text-sm font-medium hover:bg-gray-50 transition">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> Actualiser
+                </button>
+                <button class="bg-blue-600 text-white px-3 py-1.5 rounded text-sm font-medium hover:bg-blue-700 transition">
+                    <i class="fa-solid fa-download mr-1"></i> Télécharger l'archive
+                </button>
+            </div>
+        </header>
+
+        <!-- Content Area -->
+        <div class="flex-1 flex flex-col md:flex-row overflow-hidden p-4 md:p-6 gap-6">
+            
+            <!-- Panneau Latéral Gauche : Explorateur de fichiers -->
+            <div class="w-full md:w-1/4 lg:w-1/5 flex flex-col bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden shrink-0">
+                <div class="px-4 py-3 border-b border-gray-200 bg-gray-50">
+                    <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wider">Serveurs & Fichiers</h2>
+                </div>
+                
+                <div class="flex-1 overflow-y-auto p-2">
+                    <!-- Serveur 1 -->
+                    <div class="mb-2">
+                        <button class="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-800 rounded hover:bg-gray-100 transition">
+                            <span class="flex items-center"><i class="fa-solid fa-server text-blue-500 mr-2"></i> Web-Prod-01</span>
+                            <i class="fa-solid fa-chevron-down text-xs text-gray-400"></i>
+                        </button>
+                        <div class="pl-6 pr-2 mt-1 space-y-1">
+                            <a href="#" class="block px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded flex items-center transition bg-blue-50 text-blue-700 font-medium border-l-2 border-blue-500">
+                                <i class="fa-regular fa-file-lines mr-2"></i> access.log
+                            </a>
+                            <a href="#" class="block px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded flex items-center transition">
+                                <i class="fa-regular fa-file-lines mr-2"></i> error.log
+                            </a>
+                            <a href="#" class="block px-3 py-1.5 text-sm text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded flex items-center transition">
+                                <i class="fa-regular fa-file-zipper mr-2"></i> access.log.1.gz
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Serveur 2 -->
+                    <div class="mb-2">
+                        <button class="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-800 rounded hover:bg-gray-100 transition">
+                            <span class="flex items-center"><i class="fa-solid fa-database text-purple-500 mr-2"></i> DB-Main-01</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+                        </button>
+                    </div>
+
+                    <!-- Serveur 3 -->
+                    <div class="mb-2">
+                        <button class="w-full flex items-center justify-between px-3 py-2 text-sm font-medium text-gray-800 rounded hover:bg-gray-100 transition">
+                            <span class="flex items-center"><i class="fa-solid fa-server text-gray-500 mr-2"></i> Auth-Server</span>
+                            <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panneau Droit : Visionneuse et Filtres -->
+            <div class="flex-1 flex flex-col bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                
+                <!-- Barre de filtres -->
+                <div class="p-4 border-b border-gray-200 bg-gray-50 flex flex-wrap gap-4 items-center justify-between">
+                    <div class="flex-1 min-w-[200px] relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-gray-400"></i>
+                        <input type="text" placeholder="Rechercher une IP, une erreur, un endpoint..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div class="flex space-x-3">
+                        <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                            <option>Toutes sévérités</option>
+                            <option>INFO</option>
+                            <option>WARNING</option>
+                            <option>ERROR</option>
+                            <option>CRITICAL</option>
+                        </select>
+                        
+                        <select class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                            <option>Dernières 24h</option>
+                            <option>7 derniers jours</option>
+                            <option>Ce mois-ci</option>
+                            <option>Période personnalisée...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Info fichier actif -->
+                <div class="px-4 py-2 bg-slate-800 flex justify-between items-center text-xs font-mono text-gray-300 border-b border-slate-900">
+                    <div>
+                        <span class="text-blue-400">root@Web-Prod-01</span>:<span class="text-white">/var/log/apache2/access.log</span>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span>Lignes: 1,432</span>
+                        <span>Taille: 4.2 MB</span>
+                        <span class="flex items-center text-green-400"><span class="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-1"></span> Suivi en direct (tail -f)</span>
+                    </div>
+                </div>
+
+                <!-- Fenêtre Terminal (Logs) -->
+                <div class="flex-1 bg-slate-900 p-4 overflow-y-auto terminal-scroll text-sm font-mono leading-relaxed">
+                    <div class="text-gray-400 mb-2"># Connexion établie avec Web-Prod-01...</div>
+                    <div class="text-gray-400 mb-4"># Lecture de /var/log/apache2/access.log</div>
+                    
+                    <div class="space-y-1">
+                        <!-- Lignes de log normales -->
+                        <div class="hover:bg-slate-800 px-2 py-0.5 rounded transition break-all">
+                            <span class="text-gray-500">[11/Oct/2026:10:14:15 +0200]</span> 
+                            <span class="text-blue-300">192.168.1.45</span> 
+                            <span class="text-green-400">"GET /index.html HTTP/1.1"</span> 
+                            <span class="text-yellow-300">200</span> 4182 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+                        </div>
+                        <div class="hover:bg-slate-800 px-2 py-0.5 rounded transition break-all">
+                            <span class="text-gray-500">[11/Oct/2026:10:14:18 +0200]</span> 
+                            <span class="text-blue-300">10.0.0.5</span> 
+                            <span class="text-green-400">"GET /css/style.css HTTP/1.1"</span> 
+                            <span class="text-yellow-300">200</span> 1045 "http://192.168.1.10/index.html" "Mozilla/5.0 (Macintosh; Intel Mac OS X)"
+                        </div>
+                        
+                        <!-- Ligne d'erreur (404) -->
+                        <div class="hover:bg-slate-800 px-2 py-0.5 rounded transition break-all">
+                            <span class="text-gray-500">[11/Oct/2026:10:15:02 +0200]</span> 
+                            <span class="text-blue-300">85.14.22.109</span> 
+                            <span class="text-red-400 font-bold">"GET /wp-admin/config.php HTTP/1.1"</span> 
+                            <span class="text-orange-400 font-bold">404</span> 234 "-" "DirBuster/1.0"
+                        </div>
+                        
+                        <div class="hover:bg-slate-800 px-2 py-0.5 rounded transition break-all">
+                            <span class="text-gray-500">[11/Oct/2026:10:15:05 +0200]</span> 
+                            <span class="text-blue-300">85.14.22.109</span> 
+                            <span class="text-red-400 font-bold">"GET /.git/config HTTP/1.1"</span> 
+                            <span class="text-orange-400 font-bold">403</span> 190 "-" "DirBuster/1.0"
+                        </div>
+
+                        <!-- Ligne d'attaque (Injection / 500) -->
+                        <div class="hover:bg-slate-800 px-2 py-0.5 rounded transition bg-red-900/30 border-l-2 border-red-500 break-all">
+                            <span class="text-gray-500">[11/Oct/2026:10:16:22 +0200]</span> 
+                            <span class="text-blue-300">85.14.22.109</span> 
+                            <span class="text-red-400 font-bold">"POST /api/exec?cmd=cat%20/etc/passwd HTTP/1.1"</span> 
+                            <span class="text-red-500 font-bold bg-red-100 px-1 rounded">500</span> 850 "-" "curl/7.68.0"
+                        </div>
+
+                        <!-- Lignes de log normales -->
+                        <div class="hover:bg-slate-800 px-2 py-0.5 rounded transition break-all">
+                            <span class="text-gray-500">[11/Oct/2026:10:18:10 +0200]</span> 
+                            <span class="text-blue-300">192.168.1.105</span> 
+                            <span class="text-green-400">"GET /api/v1/users HTTP/1.1"</span> 
+                            <span class="text-yellow-300">200</span> 3042 "-" "PostmanRuntime/7.29.0"
+                        </div>
+                        <div class="hover:bg-slate-800 px-2 py-0.5 rounded transition break-all">
+                            <span class="text-gray-500">[11/Oct/2026:10:19:45 +0200]</span> 
+                            <span class="text-blue-300">172.16.254.1</span> 
+                            <span class="text-green-400">"GET /images/logo.png HTTP/1.1"</span> 
+                            <span class="text-yellow-300">304</span> 0 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS)"
+                        </div>
+                    </div>
+                    
+                    <!-- Curseur clignotant -->
+                    <div class="mt-2 text-gray-500 animate-pulse">_</div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
