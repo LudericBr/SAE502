@@ -8,26 +8,11 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
-        }
-        /* Custom scrollbar for tables */
-        .table-container::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        .table-container::-webkit-scrollbar-track {
-            background: #f1f1f1; 
-            border-radius: 4px;
-        }
-        .table-container::-webkit-scrollbar-thumb {
-            background: #cbd5e1; 
-            border-radius: 4px;
-        }
-        .table-container::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8; 
-        }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .table-container::-webkit-scrollbar { width: 6px; height: 6px; }
+        .table-container::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .table-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .table-container::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">
@@ -39,17 +24,17 @@
             <span class="text-lg font-bold tracking-wider">SecurLog Admin</span>
         </div>
         <nav class="flex-1 px-4 py-6 space-y-2">
-            <a href="#" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-lg">
+            <a href="Maquette interactive.html" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-lg">
                 <i class="fa-solid fa-chart-line w-6"></i>
                 <span class="font-medium">Tableau de bord</span>
+            </a>
+            <a href="serveurs.html" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+                <i class="fa-solid fa-server w-6"></i>
+                <span class="font-medium">Configuration Serveurs</span>
             </a>
             <a href="#" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
                 <i class="fa-solid fa-file-lines w-6"></i>
                 <span class="font-medium">Fichiers Logs</span>
-            </a>
-            <a href="#" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
-                <i class="fa-solid fa-chart-pie w-6"></i>
-                <span class="font-medium">Statistiques</span>
             </a>
             <a href="#" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
                 <i class="fa-solid fa-bell w-6"></i>
@@ -203,7 +188,6 @@
             'GET /api/v1/users HTTP/1.1',
             'POST /login HTTP/1.1'
         ];
-        // Requêtes considérées comme "sensibles" ou "attaques"
         const sensitiveRequests = [
             'GET /etc/passwd HTTP/1.1',
             'GET /wp-admin/config.php HTTP/1.1',
@@ -212,28 +196,22 @@
             "GET /index.php?id=1' OR '1'='1 HTTP/1.1"
         ];
 
-        // Fonction utilitaire pour obtenir un élément aléatoire
         const getRandomElement = (arr) => arr[Math.floor(Math.random() * arr.length)];
         
-        // Génération des données de log
         function generateMockLogs(count) {
             const logs = [];
             const now = new Date();
             
             for (let i = 0; i < count; i++) {
-                // Créer une date aléatoire dans les dernières 24h
                 const logDate = new Date(now.getTime() - Math.random() * 86400000);
-                
-                // Déterminer si c'est une requête normale (85%) ou sensible (15%)
                 const isSensitive = Math.random() < 0.15;
                 const request = isSensitive ? getRandomElement(sensitiveRequests) : getRandomElement(normalRequests);
                 
-                // Statuts HTTP logiques en fonction de la requête
                 let status = 200;
                 if (isSensitive) {
-                    status = Math.random() < 0.7 ? 403 : 404; // Souvent bloqué ou introuvable
+                    status = Math.random() < 0.7 ? 403 : 404;
                 } else if (Math.random() < 0.1) {
-                    status = getRandomElement([301, 404, 500]); // Quelques erreurs normales
+                    status = getRandomElement([301, 404, 500]);
                 }
 
                 const browserRaw = getRandomElement(browsers);
@@ -252,12 +230,9 @@
                     isSensitive: isSensitive
                 });
             }
-            
-            // Trier par date décroissante
             return logs.sort((a, b) => b.date - a.date);
         }
 
-        // Affichage de la table principale
         function renderLogTable(logs) {
             const tbody = document.getElementById('log-table-body');
             tbody.innerHTML = '';
@@ -268,7 +243,6 @@
                 
                 const dateStr = log.date.toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit'});
                 
-                // Badge couleur pour le statut HTTP
                 let statusColor = 'bg-green-100 text-green-800';
                 if(log.status >= 300 && log.status < 400) statusColor = 'bg-blue-100 text-blue-800';
                 if(log.status >= 400 && log.status < 500) statusColor = 'bg-yellow-100 text-yellow-800';
@@ -287,21 +261,15 @@
             });
         }
 
-        // Affichage des statistiques IP
         function renderIPStats(logs) {
             const freqMap = {};
-            logs.forEach(log => {
-                freqMap[log.ip] = (freqMap[log.ip] || 0) + 1;
-            });
-
-            // Convertir en tableau et trier
+            logs.forEach(log => { freqMap[log.ip] = (freqMap[log.ip] || 0) + 1; });
             const sortedIPs = Object.entries(freqMap).sort((a, b) => b[1] - a[1]);
             const tbody = document.getElementById('ip-stats-body');
             
             sortedIPs.forEach(([ip, count], index) => {
                 const tr = document.createElement('tr');
                 tr.className = "bg-white border-b hover:bg-gray-50";
-                // Mettre en évidence la première ligne
                 const isTop = index === 0;
                 tr.innerHTML = `
                     <td class="px-4 py-3 font-medium ${isTop ? 'text-blue-600' : 'text-gray-900'}">${ip}</td>
@@ -313,14 +281,10 @@
             });
         }
 
-        // Affichage des statistiques Navigateurs
         function renderBrowserStats(logs) {
             const freqMap = {};
             const total = logs.length;
-            logs.forEach(log => {
-                freqMap[log.browser] = (freqMap[log.browser] || 0) + 1;
-            });
-
+            logs.forEach(log => { freqMap[log.browser] = (freqMap[log.browser] || 0) + 1; });
             const sortedBrowsers = Object.entries(freqMap).sort((a, b) => b[1] - a[1]);
             const tbody = document.getElementById('browser-stats-body');
             
@@ -341,7 +305,6 @@
             });
         }
 
-        // Affichage des alertes (Requêtes sensibles)
         function renderSensitiveAlerts(logs) {
             const sensitiveLogs = logs.filter(log => log.isSensitive);
             const container = document.getElementById('sensitive-alerts-container');
@@ -357,7 +320,6 @@
                 const alertDiv = document.createElement('div');
                 alertDiv.className = "bg-white p-3 rounded border border-red-100 shadow-sm flex flex-col hover:border-red-300 transition-colors";
                 
-                // Identifier le type d'attaque basique pour l'affichage
                 let threatType = "Accès non autorisé";
                 if(log.request.includes("wp-admin")) threatType = "Scan CMS (WordPress)";
                 if(log.request.includes("passwd") || log.request.includes(".git")) threatType = "Fuite de données / LFI";
@@ -379,12 +341,8 @@
             });
         }
 
-        // Initialisation au chargement
         document.addEventListener('DOMContentLoaded', () => {
-            // Générer 150 logs factices
             const mockLogs = generateMockLogs(150);
-            
-            // Remplir les différentes sections
             renderLogTable(mockLogs);
             renderIPStats(mockLogs);
             renderBrowserStats(mockLogs);
