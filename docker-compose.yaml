@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  # 1. Serveur Web Apache
+  apache:
+    image: httpd:2.4-alpine
+    container_name: apache-server
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    # Le log-driver global (syslog) configuré dans votre daemon.json s'appliquera automatiquement ici
+
+  # 2. Serveur MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-server
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpasswordsecure
+      MYSQL_DATABASE: myapp
+    ports:
+      - "3306:3306"
+
+  # 3. Serveur SFTP
+  sftp:
+    image: atmoz/sftp:alpine
+    container_name: sftp-server
+    restart: unless-stopped
+    ports:
+      - "2222:22"
+    # Exemple d'utilisateur SFTP : user / password / dossier partagé (ici /home/user/upload)
+    #command: user:password:1001:1001:upload
+
+  # 4. Serveur DNS / DHCP (ex: dnsmasq combiné)
+  dns-dhcp:
+    image: jpillora/dnsmasq
+    container_name: dns-dhcp-server
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+    # Options de configuration de base pour dnsmasq (à adapter selon votre réseau)
+    command: ["--address=/local.lan/127.0.0.1", "--log-queries"]
