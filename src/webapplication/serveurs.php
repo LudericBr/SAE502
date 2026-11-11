@@ -20,19 +20,19 @@
             <span class="text-lg font-bold tracking-wider">SecurLog Admin</span>
         </div>
         <nav class="flex-1 px-4 py-6 space-y-2">
-            <a href="tableau_de_bord.html" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+            <a href="tableau_de_bord.php" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
                 <i class="fa-solid fa-file-lines w-6"></i>
                 <span class="font-medium">Tableau de bord</span>
             </a>
-            <a href="serveurs.html" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-lg">
+            <a href="serveurs.php" class="flex items-center px-4 py-3 bg-blue-600 text-white rounded-lg">
                 <i class="fa-solid fa-server w-6"></i>
                 <span class="font-medium">Configuration Serveurs</span>
             </a>
-            <a href="fichier_logs.html" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+            <a href="fichier_logs.php" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
                 <i class="fa-solid fa-file-lines w-6"></i>
                 <span class="font-medium">Fichiers Logs</span>
             </a>
-            <a href="tableau_de_bord.html" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+            <a href="Alertes_intrusion.php" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
                 <i class="fa-solid fa-bell w-6"></i>
                 <span class="font-medium">Alertes Intrusion</span>
             </a>
