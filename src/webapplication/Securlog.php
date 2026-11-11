@@ -102,4 +102,40 @@ function getServeursEtFichiersLogs($pdo) {
         return [];
     }
 }
+
+function add_server($pdo, $nom, $ip, $protocol, $os, $chemin_log) {
+    try {
+
+        $sqlServer = "INSERT INTO Server (Nom, IP, Protocol, Type_OS) VALUES (:nom, :ip, :protocol, :os)";
+        $stmt = $pdo->prepare($sqlServer);
+        $stmt->execute([
+            'nom' => $nom,
+            'ip' => $ip,
+            'protocol' => $protocol ,
+            'os' => $os
+        ]);
+        
+        // Récupérer l'ID du serveur qui vient d'être inséré
+        $idServeur = $pdo->lastInsertId();
+
+        // 2. Insertion du chemin du fichier log associé dans la table FichierLog
+        if (!empty($chemin_log)) {
+            $nomFichier = basename($chemin_log);
+            $sqlLog = "INSERT INTO FichierLog (Id_Serveur, Nom_Fichier, Chemin) VALUES (:id_serveur, :nom_fichier, :chemin)";
+            $stmtLog = $pdo->prepare($sqlLog);
+            $stmtLog->execute([
+                'id_serveur' => $idServeur,
+                'nom_fichier' => $nomFichier,
+                'chemin' => $chemin_log
+            ]);
+        }
+
+        return ["success" => true, "message" => "Serveur ajouté avec succès !"];
+    } catch (PDOException $e) {
+        return ["success" => false, "message" => "Erreur SQL : " . $e->getMessage()];
+    } catch (PDOException $e) {
+    // Affiche l'erreur exacte renvoyée par MySQL
+    die("Erreur SQL : " . $e->getMessage());
+}
+}
 ?>
