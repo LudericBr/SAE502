@@ -1,23 +1,25 @@
 version: '3.8'
 
 services:
-  # 1. Serveur Web Apache
-  apache:
+  # 1. Serveur Web Apache Principal (avec le site web)
+  apache-main:
     image: httpd:2.4-alpine
-    container_name: apache-server
+    container_name: apache-main
     restart: unless-stopped
     ports:
       - "80:80"
-    # Le log-driver global (syslog) configuré dans votre daemon.json s'appliquera automatiquement ici
+    # Si vous voulez lier un dossier local pour votre site web, décommentez la ligne ci-dessous :
+    # volumes:
+    #   - ./html:/usr/local/apache2/htdocs/
 
-  # 2. Serveur MySQL
+  # 2. Serveur MySQL (utilisé par apache-main et votre VM de dev)
   mysql:
     image: mysql:8.0
     container_name: mysql-server
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: rootpasswordsecure
-      MYSQL_DATABASE: myapp
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: SecurLog
     ports:
       - "3306:3306"
 
@@ -28,18 +30,12 @@ services:
     restart: unless-stopped
     ports:
       - "2222:22"
-    # Exemple d'utilisateur SFTP : user / password / dossier partagé (ici /home/user/upload)
-    #command: user:password:1001:1001:upload
+    command: user:password:1001:1001:upload
 
-  # 4. Serveur DNS / DHCP (ex: dnsmasq combiné)
-  dns-dhcp:
-    image: jpillora/dnsmasq
-    container_name: dns-dhcp-server
+  # 4. Serveur Apache Secondaire ("dont on se fout")
+  apache-secondary:
+    image: httpd:2.4-alpine
+    container_name: apache-secondary
     restart: unless-stopped
-    cap_add:
-      - NET_ADMIN
     ports:
-      - "53:53/udp"
-      - "53:53/tcp"
-    # Options de configuration de base pour dnsmasq (à adapter selon votre réseau)
-    command: ["--address=/local.lan/127.0.0.1", "--log-queries"]
+      - "8080:80"
