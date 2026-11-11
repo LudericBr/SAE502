@@ -1,3 +1,24 @@
+<?php
+require_once("Securlog.php"); // Contient votre fonction Connection() et add_server()
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_server'])) {
+    $pdo = Connection();
+
+    $nom = $_POST['nom_serveur'] ?? '';
+    $ip = $_POST['ip_serveur'] ?? '';
+    $protocole = $_POST['protocole'] ?? 'SFTP';
+    $chemin_log = $_POST['chemin_log'] ?? '';
+    $os = $_POST['os'] ?? 'Linux';
+
+    if (!empty($nom) && !empty($ip)) {
+        $resultat = add_server($pdo, $nom, $ip, $protocole, $os, $chemin_log); 
+        
+        // Redirection vers la page des serveurs avec un message
+        header("Location: serveurs.php?status=" . ($resultat['success'] ? 'success' : 'error'));
+        exit();
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -13,7 +34,6 @@
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">
 
-    <!-- Sidebar -->
     <aside class="w-64 bg-slate-900 text-white flex flex-col hidden md:flex">
         <div class="h-16 flex items-center px-6 border-b border-slate-700">
             <i class="fa-solid fa-shield-halved text-blue-400 text-xl mr-3"></i>
@@ -85,7 +105,7 @@
                     <tbody class="divide-y divide-gray-200">
                         <!-- Exemple 1 -->
                         <tr class="hover:bg-gray-50">
-                            <td class="px-6 py-4 font-medium text-gray-900 flex items-center"><i class="fa-solid fa-server text-slate-400 mr-2"></i> Web-Prod-01</td>
+                            <td class="px-6 py-4 font-medium text-gray-900 flex items-center"><i class="fa-solid fa-server text-slate-400 mr-2"></i> Web-Prod-01/td>
                             <td class="px-6 py-4 font-mono text-xs">192.168.1.10</td>
                             <td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">SFTP</span></td>
                             <td class="px-6 py-4 font-mono text-xs">/var/log/apache2/access.log</td>
@@ -113,74 +133,75 @@
         </div>
     </main>
 
-    <!-- Modal Ajouter un Serveur -->
-    <div id="addServerModal" class="fixed inset-0 z-50 hidden bg-gray-900 bg-opacity-50 flex items-center justify-center backdrop-blur-sm transition-opacity">
+<div id="addServerModal" class="fixed inset-0 z-50 hidden bg-gray-900 bg-opacity-50 flex items-center justify-center backdrop-blur-sm transition-opacity">
         <div class="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden transform transition-all">
-            <!-- Modal Header -->
-            <div class="bg-slate-900 px-6 py-4 flex justify-between items-center">
-                <h3 class="text-lg font-semibold text-white"><i class="fa-solid fa-server mr-2 text-blue-400"></i> Ajouter un serveur distant</h3>
-                <button onclick="closeModal()" class="text-slate-300 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
             
-            <!-- Modal Body (Formulaire) -->
-            <div class="p-6">
-                <form class="space-y-4">
-                    <!-- Nom et IP -->
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nom du serveur</label>
-                            <input type="text" placeholder="ex: Web-Prod-02" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <!-- Le formulaire englobe l'en-tête, le corps et le footer pour que tout soit soumis ensemble -->
+            <form action="" method="POST" class="space-y-6">
+                
+                <!-- Modal Header -->
+                <div class="bg-slate-900 px-6 py-4 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-white"><i class="fa-solid fa-server mr-2 text-blue-400"></i> Ajouter un serveur distant</h3>
+                    <button type="button" onclick="closeModal()" class="text-slate-300 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+                </div>
+                
+                <!-- Modal Body (Formulaire) -->
+                <div class="p-6">
+                    <div class="space-y-4">
+                        <!-- Nom et IP -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Nom du serveur</label>
+                                <input type="text" name="nom_serveur" required placeholder="ex: Web-Prod-02" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Adresse IP / Hôte</label>
+                                <input type="text" name="ip_serveur" required placeholder="192.168.x.x" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Adresse IP / Hôte</label>
-                            <input type="text" placeholder="192.168.x.x" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        
+                        <!-- Protocole et Port -->
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Protocole</label>
+                                <select name="protocole" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="Apache">Apache</option>
+                                    <option value="MySQL">Mysql</option>
+                                    <option value="SFTP">SFTP</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Port</label>
+                                <input type="number" name="port" value="22" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
                         </div>
-                    </div>
-                    
-                    <!-- Protocole et Port -->
-                    <div class="grid grid-cols-2 gap-4">
+
+                        <!-- Chemin du log -->
                         <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Protocole</label>
-                            <select class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                <option>Apache</option>
-                                <option>Mysql</option>
-                                <option>SFTP</option>
-                                <option>SSH / SCP</option>
-                                <option>FTP</option>
-                                <option>Rsyslog</option>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Chemin absolu vers le fichier de log</label>
+                            <input type="text" name="chemin_log" placeholder="/var/log/apache2/access.log" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <!-- Type d'OS (Inséré exactement à l'emplacement de <here>) -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Type d'OS</label>
+                            <select name="os" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Linux">Linux (Ubuntu / Debian)</option>
+                                <option value="Alpine">Alpine</option>
+                                <option value="Rocky">Rocky</option>
+                                <option value="CentOS">CentOS / RHEL</option>
+                                <option value="Windows">Windows Server</option>
+                                <option value="Autre">Autre</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Port</label>
-                            <input type="number" value="22" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
                     </div>
+                </div>
 
-                    <!-- Utilisateur & Mot de passe -->
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Nom d'utilisateur</label>
-                            <input type="text" placeholder="root ou admin" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Mot de passe / Clé SSH</label>
-                            <input type="password" placeholder="••••••••" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        </div>
-                    </div>
-
-                    <!-- Chemin du log -->
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Chemin absolu vers le fichier de log</label>
-                        <input type="text" placeholder="/var/log/apache2/access.log" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm font-mono text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    </div>
-                </form>
-            </div>
-            
-            <!-- Modal Footer -->
-            <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
-                <button onclick="closeModal()" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">Annuler</button>
-                <button onclick="closeModal()" class="px-4 py-2 bg-blue-600 rounded-lg text-sm font-medium text-white hover:bg-blue-700 transition">Enregistrer le serveur</button>
-            </div>
+                <!-- Modal Footer -->
+                <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">Annuler</button>
+                    <button type="submit" name="submit_server" class="px-4 py-2 bg-blue-600 rounded-lg text-sm font-medium text-white hover:bg-blue-700 transition">Enregistrer le serveur</button>
+                </div>
         </div>
     </div>
 
