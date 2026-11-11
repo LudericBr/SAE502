@@ -34,7 +34,7 @@ Le livrable consiste en une application Web centralisée permettant d'analyser l
 │   ├── uml/              # Diagrammes de cas d'utilisation, séquence, classes
 │   └── gantt/            # Planification du projet (ProjectLibre)
 ├── src/                  # Code source de l'application (Architecture MVC)
-│   ├── Maquettes/        #  Maquette HTML
+│   ├── Maquette/         #  Maquette HTML
 │   └── Webapplication/   #  HTML / CSS / PHP / Javascript
 ├── tests/                # Jeux de tests unitaires et d'intégration
 ├── README.md             # Ce fichier de documentation
