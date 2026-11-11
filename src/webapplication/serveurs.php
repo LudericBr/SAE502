@@ -13,7 +13,6 @@
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">
 
-    <!-- Sidebar -->
     <aside class="w-64 bg-slate-900 text-white flex flex-col hidden md:flex">
         <div class="h-16 flex items-center px-6 border-b border-slate-700">
             <i class="fa-solid fa-shield-halved text-blue-400 text-xl mr-3"></i>
@@ -85,7 +84,7 @@
                     <tbody class="divide-y divide-gray-200">
                         <!-- Exemple 1 -->
                         <tr class="hover:bg-gray-50">
-                            <td class="px-6 py-4 font-medium text-gray-900 flex items-center"><i class="fa-solid fa-server text-slate-400 mr-2"></i> Web-Prod-01</td>
+                            <td class="px-6 py-4 font-medium text-gray-900 flex items-center"><i class="fa-solid fa-server text-slate-400 mr-2"></i> Web-Prod-01/td>
                             <td class="px-6 py-4 font-mono text-xs">192.168.1.10</td>
                             <td class="px-6 py-4"><span class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-0.5 rounded">SFTP</span></td>
                             <td class="px-6 py-4 font-mono text-xs">/var/log/apache2/access.log</td>
