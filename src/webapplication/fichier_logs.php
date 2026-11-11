@@ -46,7 +46,7 @@ if (!empty($serveurs)) {
                 <i class="fa-solid fa-file-lines w-6"></i>
                 <span class="font-medium">Fichiers Logs</span>
             </a>
-            <a href="alertes_intrusion.php" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
+            <a href="Alertes_intrusion.php" class="flex items-center px-4 py-3 text-slate-300 hover:bg-slate-800 hover:text-white rounded-lg transition-colors">
                 <i class="fa-solid fa-bell w-6"></i>
                 <span class="font-medium">Alertes Intrusion</span>
             </a>

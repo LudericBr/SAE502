@@ -138,4 +138,80 @@ function add_server($pdo, $nom, $ip, $protocol, $os, $chemin_log) {
     die("Erreur SQL : " . $e->getMessage());
 }
 }
+
+function getTousLesServeurs($pdo) {
+    try {
+        $stmt = $pdo->prepare("
+        SELECT 
+            Server.ID, 
+            Server.Nom, 
+            Server.IP, 
+            Server.Protocol, 
+            Server.Type_OS, 
+            Server.Is_Blocked, 
+            FichierLog.Chemin 
+        FROM Server 
+        LEFT JOIN FichierLog ON Server.ID = FichierLog.Id_Serveur
+        ");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        return [];
+    }
+}
+
+function delete_server($pdo, $id) {
+    try {
+        // Optionnel : supprimer d'abord les fichiers de logs associés pour éviter les erreurs de contrainte étrangère (Foreign Key)
+        $stmtLog = $pdo->prepare("DELETE FROM FichierLog WHERE Id_Serveur = :id");
+        $stmtLog->execute(['id' => $id]);
+
+        // Ensuite, supprimer le serveur
+        $stmtServer = $pdo->prepare("DELETE FROM Server WHERE ID = :id");
+        $stmtServer->execute(['id' => $id]);
+
+        return ["success" => true, "message" => "Serveur supprimé avec succès !"];
+    } catch (PDOException $e) {
+        return ["success" => false, "message" => "Erreur SQL : " . $e->getMessage()];
+    }
+}
+
+function update_server($pdo, $id, $nom, $ip, $protocol, $os, $chemin_log) {
+    try {
+        $stmt = $pdo->prepare("UPDATE Server SET Nom = :nom, IP = :ip, Protocol = :protocol, Type_OS = :os WHERE ID = :id");
+        $stmt->execute([
+            'id' => $id,
+            'nom' => $nom,
+            'ip' => $ip,
+            'protocol' => $protocol,
+            'os' => $os
+        ]);
+        $stmtCheck = $pdo->prepare("SELECT ID FROM FichierLog WHERE Id_Serveur = :id");
+        $stmtCheck->execute(['id' => $id]);
+        $existingLog = $stmtCheck->fetch();
+        if ($existingLog) {
+            if (!empty($chemin_log)) {
+                $stmtLog = $pdo->prepare("UPDATE FichierLog SET Nom_Fichier = :nom_f, Chemin = :chemin WHERE Id_Serveur = :id");
+                $stmtLog->execute([
+                    'id' => $id,
+                    'nom_f' => basename($chemin_log),
+                    'chemin' => $chemin_log
+                ]);
+            } else {
+                $stmtDelLog = $pdo->prepare("DELETE FROM FichierLog WHERE Id_Serveur = :id");
+                $stmtDelLog->execute(['id' => $id]);
+            }
+        } else if (!empty($chemin_log)) {
+            $stmtLog = $pdo->prepare("INSERT INTO FichierLog (Id_Serveur, Nom_Fichier, Chemin) VALUES (:id, :nom_f, :chemin)");
+            $stmtLog->execute([
+                'id' => $id,
+                'nom_f' => basename($chemin_log),
+                'chemin' => $chemin_log
+            ]);
+        }
+        return ["success" => true, "message" => "Serveur mis à jour avec succès !"];
+    } catch (PDOException $e) {
+        return ["success" => false, "message" => "Erreur SQL : " . $e->getMessage()];
+    }
+}
 ?>
