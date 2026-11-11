@@ -1,9 +1,26 @@
-<?php
-// Exemple de traitement PHP (à adapter)
-$error = false;
+<?php 
+require_once 'Securlog.php';
+$pdo = Connection();
+
+$error = ""; // 1. On initialise la variable d'erreur pour éviter les warnings
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Logique de vérification ici (désactivée pour le moment)
-    // $error = true;
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+
+    if (!empty($username) && !empty($password)) {
+        // On appelle la fonction loginUser en lui passant le $pdo
+        $result = loginUser($pdo, $username, $password);
+        
+        if ($result['success']) {
+            header('Location: tableau_de_bord.php');
+            exit();
+        } else {
+            $error = $result['message']; // On récupère le message d'erreur précis de la fonction
+        }
+    } else {
+        $error = "Veuillez remplir tous les champs.";
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -36,21 +53,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <!-- Carte de connexion -->
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
             
-            <?php if ($error): ?>
-            <!-- Message d'erreur -->
+            <?php if (!empty($error)): ?>
+            <!-- Message d'erreur dynamique -->
             <div class="mb-4 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm flex items-center">
                 <i class="fa-solid fa-triangle-exclamation mr-2"></i>
-                Identifiants incorrects. Veuillez réessayer.
+                <?php echo htmlspecialchars($error); ?>
             </div>
             <?php endif; ?>
 
-            <!-- Ligne originale commentée pour le moment -->
-            <!-- <form action="login.php" method="POST" class="space-y-6"> -->
-            
-            <!-- Redirection temporaire vers fichier_logs.php -->
-            <form action="tableau_de_bord.php" method="POST" class="space-y-6">
+            <!-- Formulaire corrigé : pointe vers la page elle-même -->
+            <form action="" method="POST" class="space-y-6">
                 
-                <!-- Champ Email/Identifiant -->
+                <!-- Champ Identifiant -->
                 <div>
                     <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Identifiant administrateur</label>
                     <div class="relative">
@@ -59,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </div>
                         <input type="text" id="username" name="username" required 
                             class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm"
-                            placeholder="admin@securlog.local">
+                            placeholder="ex: rt">
                     </div>
                 </div>
 
@@ -76,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </div>
                 </div>
 
-                <!-- Options supplémentaires (Se souvenir / Mdp oublié) -->
+                <!-- Options supplémentaires -->
                 <div class="flex items-center justify-between">
                     <div class="flex items-center">
                         <input id="remember_me" name="remember_me" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer">
