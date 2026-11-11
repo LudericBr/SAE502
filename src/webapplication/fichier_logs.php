@@ -1,24 +1,14 @@
 <?php
-// Liste dynamique des serveurs (à remplacer par une requête BDD plus tard)
-$serveurs = [
-    'Web-Prod-01' => [
-        'icon' => 'fa-server text-blue-500',
-        'logs' => [
-            ['nom' => 'apache-server:.log', 'chemin' => '/var/log/remote/serv/docker/apache-server:.log', 'type' => 'fa-file-lines'],
-            ['nom' => 'access.log', 'chemin' => '/var/log/apache2/access.log', 'type' => 'fa-file-lines'],
-            ['nom' => 'error.log', 'chemin' => '/var/log/apache2/error.log', 'type' => 'fa-file-lines']
-        ]
-    ],
-    'DB-Main-01' => [
-        'icon' => 'fa-database text-purple-500',
-        'logs' => [
-            ['nom' => 'mysql-error.log', 'chemin' => '/var/log/mysql/error.log', 'type' => 'fa-file-lines']
-        ]
-    ]
-];
-
-// Fichier par défaut chargé à l'ouverture de la page
-$defaultFile = '/var/log/remote/serv/docker/apache-server:.log';
+require_once("Securlog.php");
+$pdo = Connection();
+$serveurs = getServeursEtFichiersLogs($pdo);
+$defaultFile = '';
+if (!empty($serveurs)) {
+    $firstServerKey = array_key_first($serveurs);
+    if (!empty($serveurs[$firstServerKey]['logs'])) {
+        $defaultFile = $serveurs[$firstServerKey]['logs'][0]['chemin'];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -38,8 +28,6 @@ $defaultFile = '/var/log/remote/serv/docker/apache-server:.log';
     </style>
 </head>
 <body class="flex h-screen overflow-hidden text-gray-800">
-
-    <!-- Sidebar -->
     <aside class="w-64 bg-slate-900 text-white flex flex-col hidden md:flex">
         <div class="h-16 flex items-center px-6 border-b border-slate-700">
             <i class="fa-solid fa-shield-halved text-blue-400 text-xl mr-3"></i>
@@ -73,10 +61,7 @@ $defaultFile = '/var/log/remote/serv/docker/apache-server:.log';
             </div>
         </div>
     </aside>
-
-    <!-- Main Content -->
     <main class="flex-1 flex flex-col h-screen overflow-hidden">
-        <!-- Header -->
         <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10 shrink-0">
             <div class="flex items-center">
                 <h1 class="text-xl font-semibold text-gray-800">Explorateur de Logs</h1>
@@ -90,11 +75,7 @@ $defaultFile = '/var/log/remote/serv/docker/apache-server:.log';
                 </button>
             </div>
         </header>
-
-        <!-- Content Area -->
         <div class="flex-1 flex flex-col md:flex-row overflow-hidden p-4 md:p-6 gap-6">
-            
-            <!-- Panneau Latéral Gauche : Explorateur de fichiers dynamique -->
             <div class="w-full md:w-1/4 lg:w-1/5 flex flex-col bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden shrink-0">
                 <div class="px-4 py-3 border-b border-gray-200 bg-gray-50">
                     <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wider">Serveurs & Fichiers</h2>
@@ -161,41 +142,27 @@ $defaultFile = '/var/log/remote/serv/docker/apache-server:.log';
             </div>
         </div>
     </main>
-
     <script>
-        // Chemin du fichier actuellement sélectionné
         let currentFile = '<?php echo addslashes($defaultFile); ?>';
         let autoScroll = true;
-
-        // Changer de fichier via le menu
         function changeFile(filePath, btnElement) {
             currentFile = filePath;
             document.getElementById('activeFilePath').textContent = filePath;
-            
-            // Mise à jour visuelle du menu
             document.querySelectorAll('.log-file-btn').forEach(btn => {
                 btn.classList.remove('bg-blue-50', 'text-blue-700', 'font-medium', 'border-l-2', 'border-blue-500');
             });
             btnElement.classList.add('bg-blue-50', 'text-blue-700', 'font-medium', 'border-l-2', 'border-blue-500');
-            
             document.getElementById('log-container').innerHTML = 'Chargement de ' + filePath + '...';
             fetchLogs(true);
         }
-
-        // Arrêter le scroll auto si l'utilisateur remonte
         document.getElementById('log-container').addEventListener('scroll', function() {
             const isAtBottom = this.scrollHeight - this.scrollTop <= this.clientHeight + 10;
             autoScroll = isAtBottom;
         });
-
-        // Récupération des logs AVEC PARAMÈTRES
         function fetchLogs(forceScroll = false) {
             const search = document.getElementById('searchInput').value;
             const severity = document.getElementById('severityFilter').value;
-            
-            // On construit l'URL avec le fichier et les filtres
             const url = `get_log.php?file=${encodeURIComponent(currentFile)}&search=${encodeURIComponent(search)}&severity=${encodeURIComponent(severity)}`;
-
             fetch(url)
                 .then(response => {
                     if (!response.ok) throw new Error('Erreur HTTP ' + response.status);
@@ -216,13 +183,9 @@ $defaultFile = '/var/log/remote/serv/docker/apache-server:.log';
                     document.getElementById('log-container').innerHTML = '<span class="text-red-500 font-bold">Erreur : ' + error.message + '</span>';
                 });
         }
-
-        // Téléchargement
         function downloadLog() {
             window.location.href = `download_log.php?file=${encodeURIComponent(currentFile)}`;
         }
-
-        // Lancement
         fetchLogs(true);
         setInterval(() => fetchLogs(), 3000);
     </script>
