@@ -1,3 +1,33 @@
+<?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+require_once("Securlog.php");
+$pdo = Connection();
+if (isset($_GET['action']) && $_GET['action'] === 'unblock' && isset($_GET['id'])) {
+    $idServeur = intval($_GET['id']);
+    $resultat = unblock_server($pdo, $idServeur);
+    header("Location: Alertes_intrusion.php?status=" . ($resultat ? 'unblocked_success' : 'error'));
+    exit();
+}
+
+if (isset($_GET['action']) && $_GET['action'] === 'block' && isset($_GET['id'])) {
+    $idServeur = intval($_GET['id']);
+    
+    // Appel de la fonction block_server
+    $resultat = block_server($pdo, $idServeur);
+    
+    header("Location: Alertes_intrusion.php?status=" . ($resultat ? 'blocked_success' : 'error'));
+    exit();
+}
+
+
+$stats = countStats($pdo);
+$totalCompromis = $stats['total_compromis'] ?? 0;
+$totalBloques = $stats['total_bloques'] ?? 0;
+$serveurs = getTousLesServeurs($pdo);
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -51,13 +81,26 @@
     <!-- Main Content -->
     <main class="flex-1 flex flex-col h-screen overflow-hidden">
         <!-- Header -->
-        <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10 shrink-0">
+<header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6 shadow-sm z-10 shrink-0">
             <div class="flex items-center">
                 <h1 class="text-xl font-semibold text-gray-800">Surveillance et Menaces</h1>
             </div>
+            
+            <?php
+            $stmtDefcon = $pdo->query("SELECT COUNT(*) as nb FROM Alerte WHERE Type_alerte = 'CRITICAL' AND Date_heure >= NOW() - INTERVAL 1 HOUR");
+            $critiques = $stmtDefcon->fetch()['nb'];
+            if ($critiques > 10) {
+                $defcon = ['niveau' => 'DEFCON 1', 'color' => 'bg-red-600 text-white border-red-700', 'ping' => 'bg-white'];
+            } elseif ($critiques > 5) {
+                $defcon = ['niveau' => 'DEFCON 2', 'color' => 'bg-orange-100 text-orange-800 border-orange-200', 'ping' => 'bg-orange-600'];
+            } else {
+                $defcon = ['niveau' => 'DEFCON 3', 'color' => 'bg-green-100 text-red-800 border-green-200', 'ping' => 'bg-green-600'];
+            }
+            ?>
             <div class="flex items-center space-x-4">
-                <span class="flex items-center px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-bold border border-red-200">
-                    <span class="animate-ping w-2 h-2 rounded-full bg-red-600 mr-2"></span> DEFCON 3
+                <span class="flex items-center px-3 py-1 <?php echo $defcon['color']; ?> rounded-full text-sm font-bold border">
+                    <span class="animate-ping w-2 h-2 rounded-full <?php echo $defcon['ping']; ?> mr-2"></span> 
+                    <?php echo $defcon['niveau']; ?>
                 </span>
             </div>
         </header>
@@ -98,52 +141,67 @@
                         <p class="text-sm text-gray-500">Supervision globale en temps réel des actifs réseau.</p>
                     </div>
                 </div>
+
+                <!-- Grille dynamique générée par PHP -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    
-                    <!-- Serveur Sain -->
-                    <div class="bg-white rounded-xl shadow-sm border border-green-200 p-5 relative overflow-hidden">
-                        <div class="absolute top-0 right-0 w-16 h-16 bg-green-50 rounded-bl-full flex items-start justify-end p-3">
-                            <i class="fa-solid fa-shield-check text-green-500 text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-bold text-gray-900 mb-1"><i class="fa-solid fa-server text-gray-400 mr-2"></i> Web-Front-02</h3>
-                        <p class="text-xs font-mono text-gray-500 mb-4">192.168.1.11</p>
-                        <div class="bg-green-50 text-green-800 text-sm p-3 rounded border border-green-100">
-                            <p class="font-semibold flex items-center"><span class="w-2 h-2 rounded-full bg-green-500 mr-2"></span> État Sain</p>
-                            <p class="text-xs mt-1">Aucune activité suspecte détectée depuis 48h.</p>
-                        </div>
-                    </div>
+                    <?php foreach ($serveurs as $serv): ?>
+                        <?php 
+                            $isBlocked = isset($serv['Is_Blocked']) && ($serv['Is_Blocked'] == 1 || $serv['Is_Blocked'] === '1');
+                            $isCompromised = isset($serv['Is_Compromised']) && ($serv['Is_Compromised'] == 1 || $serv['Is_Compromised'] === '1');
 
-                    <!-- Serveur Attaqué -->
-                    <div class="bg-white rounded-xl shadow-md border-2 border-red-500 p-5 relative overflow-hidden animate-[pulse_3s_ease-in-out_infinite]">
-                        <div class="absolute top-0 right-0 w-16 h-16 bg-red-100 rounded-bl-full flex items-start justify-end p-3">
-                            <i class="fa-solid fa-triangle-exclamation text-red-600 text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-bold text-gray-900 mb-1"><i class="fa-solid fa-server text-gray-400 mr-2"></i> Web-Prod-01</h3>
-                        <p class="text-xs font-mono text-gray-500 mb-4">192.168.1.10</p>
-                        <div class="bg-red-50 text-red-900 text-sm p-3 rounded border border-red-200">
-                            <p class="font-bold flex items-center"><i class="fa-solid fa-fire text-red-600 mr-2"></i> Compromission en cours</p>
-                            <p class="text-xs mt-1">RCE détectée. Connexion active avec 85.14.22.109.</p>
-                        </div>
-                        <!-- Bouton d'ouverture de la pop-up -->
-                        <button onclick="openIncidentModal()" class="w-full mt-4 bg-red-600 hover:bg-red-700 text-white py-2 rounded text-sm font-bold transition shadow-sm">
-                            <i class="fa-solid fa-magnifying-glass mr-1"></i> Voir les détails de l'incident
-                        </button>
-                    </div>
+                            // Styles conditionnels
+                            if ($isCompromised) {
+                                $borderColor = 'border-2 border-red-600 animate-[pulse_3s_ease-in-out_infinite]';
+                                $badgeBg = 'bg-red-50 text-red-900 border-red-200';
+                                $statusText = 'Compromission critique';
+                                $dotColor = 'bg-red-600';
+                            } elseif ($isBlocked) {
+                                // Style Jaune / Orange pour le bloqué
+                                $borderColor = 'border-2 border-amber-400';
+                                $badgeBg = 'bg-amber-50 text-amber-900 border-amber-200';
+                                $statusText = 'Serveur Bloqué';
+                                $dotColor = 'bg-amber-500';
+                            } else {
+                                $borderColor = 'border-green-200';
+                                $badgeBg = 'bg-green-50 text-green-800 border-green-100';
+                                $statusText = 'État Sain';
+                                $dotColor = 'bg-green-500';
+                            }
+                        ?>
+                        <div class="bg-white rounded-xl shadow-sm <?php echo $borderColor; ?> p-5 relative overflow-hidden">
+                            <h3 class="text-lg font-bold text-gray-900 mb-1">
+                                <i class="fa-solid fa-server text-gray-400 mr-2"></i> <?php echo htmlspecialchars($serv['Nom']); ?>
+                            </h3>
+                            <p class="text-xs font-mono text-gray-500 mb-4"><?php echo htmlspecialchars($serv['IP']); ?></p>
+                            
+                            <div class="<?php echo $badgeBg; ?> text-sm p-3 rounded border">
+                                <p class="font-semibold flex items-center">
+                                    <span class="w-2 h-2 rounded-full <?php echo $dotColor; ?> mr-2"></span> 
+                                    <?php echo $statusText; ?>
+                                </p>
+                                <p class="text-xs mt-1">Protocole : <?php echo htmlspecialchars($serv['Protocol']); ?></p>
+                            </div>
 
-                    <!-- Serveur Sous Scan -->
-                    <div class="bg-white rounded-xl shadow-sm border border-orange-300 p-5 relative overflow-hidden">
-                        <div class="absolute top-0 right-0 w-16 h-16 bg-orange-50 rounded-bl-full flex items-start justify-end p-3">
-                            <i class="fa-solid fa-radar text-orange-500 text-xl"></i>
-                        </div>
-                        <h3 class="text-lg font-bold text-gray-900 mb-1"><i class="fa-solid fa-database text-gray-400 mr-2"></i> DB-Main-01</h3>
-                        <p class="text-xs font-mono text-gray-500 mb-4">10.0.0.50</p>
-                        <div class="bg-orange-50 text-orange-900 text-sm p-3 rounded border border-orange-200">
-                            <p class="font-semibold flex items-center"><span class="w-2 h-2 rounded-full bg-orange-500 mr-2"></span> Trafic Anormal</p>
-                            <p class="text-xs mt-1">Pic de requêtes d'authentification (Brute Force ciblé).</p>
-                        </div>
-                    </div>
+                            <!-- Actions selon le statut -->
+                            <div class="mt-4 space-y-2">
+                                <?php if ($isCompromised): ?>
+                                    <button onclick="openIncidentModal(<?php echo $serv['ID']; ?>)" class="w-full bg-red-600 hover:bg-red-700 text-white py-2 rounded text-sm font-bold transition shadow-sm">
+                                        <i class="fa-solid fa-magnifying-glass mr-1"></i> Voir les détails de l'incident
+                                    </button>
+                                <?php endif; ?>
 
+                                <?php if ($isBlocked): ?>
+                                    <a href="Alertes_intrusion.php?action=unblock&id=<?php echo $serv['ID']; ?>" 
+                                    onclick="return confirm('Voulez-vous vraiment débloquer ce serveur ?');" 
+                                    class="w-full block text-center bg-amber-500 hover:bg-amber-600 text-white py-2 rounded text-sm font-bold transition shadow-sm">
+                                        <i class="fa-solid fa-unlock mr-1"></i> Débloquer le serveur
+                                    </a>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
+            </div>
             </section>
         </div>
     </main>
@@ -212,24 +270,31 @@
             <!-- Modal Footer -->
             <div class="bg-white px-6 py-4 border-t border-gray-200 flex justify-end space-x-3 shrink-0">
                 <button onclick="closeIncidentModal()" class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">Fermer</button>
-                <button class="px-4 py-2 bg-red-600 rounded-lg text-sm font-medium text-white hover:bg-red-700 transition shadow-sm"><i class="fa-solid fa-ban mr-1"></i> Isoler le serveur</button>
+                
+                <!-- Le bouton devient un lien dynamique piloté par l'ID du serveur -->
+                <a id="btnIsoler" href="#" onclick="return confirm('Voulez-vous vraiment isoler/bloquer ce serveur ?');" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition shadow-sm flex items-center">
+                    <i class="fa-solid fa-ban mr-1"></i> Isoler le serveur
+                </a>
             </div>
         </div>
     </div>
 
     <!-- Scripts pour la pop-up -->
-    <script>
+<script>
         const incidentModal = document.getElementById('incidentModal');
         
-        function openIncidentModal() {
+        function openIncidentModal(serverId) {
             incidentModal.classList.remove('hidden');
+            
+            // Met à jour dynamiquement le lien du bouton "Isoler" avec le bon ID
+            const btnIsoler = document.getElementById('btnIsoler');
+            btnIsoler.href = "Alertes_intrusion.php?action=block&id=" + serverId;
         }
         
         function closeIncidentModal() {
             incidentModal.classList.add('hidden');
         }
 
-        // Fermer la modale en cliquant en dehors de la boîte
         incidentModal.addEventListener('click', function(event) {
             if (event.target === incidentModal) {
                 closeIncidentModal();
