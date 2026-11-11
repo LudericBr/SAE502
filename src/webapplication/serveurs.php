@@ -165,9 +165,13 @@ $serveursList = getTousLesServeurs($pdo);
 
                                     <!-- Statut -->
                                     <td class="px-6 py-4">
-                                        <?php if (isset($serv['Blocked']) && $serv['Blocked'] == 1): ?>
+                                        <?php if (isset($serv['Is_Blocked']) && $serv['Is_Blocked'] == 1): ?>
+                                            <span class="flex items-center text-amber-500 text-sm font-medium">
+                                                <span class="w-2 h-2 rounded-full bg-amber-500 mr-1.5"></span> Bloqué
+                                            </span>
+                                        <?php elseif (isset($serv['Is_Compromised']) && $serv['Is_Compromised'] == 1): ?> 
                                             <span class="flex items-center text-red-600 text-sm font-medium">
-                                                <span class="w-2 h-2 rounded-full bg-red-500 mr-1.5"></span> Bloqué
+                                                <span class="w-2 h-2 rounded-full bg-red-500 mr-1.5"></span> Compromis
                                             </span>
                                         <?php else: ?>
                                             <span class="flex items-center text-green-600 text-sm font-medium">

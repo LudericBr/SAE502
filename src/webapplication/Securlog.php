@@ -140,14 +140,15 @@ function add_server($pdo, $nom, $ip, $protocol, $os, $chemin_log) {
 }
 
 function getTousLesServeurs($pdo) {
-    try {
+     try {
         $stmt = $pdo->prepare("
         SELECT 
             Server.ID, 
             Server.Nom, 
             Server.IP, 
             Server.Protocol, 
-            Server.Type_OS, 
+            Server.Type_OS,
+            Server.Is_Compromised ,
             Server.Is_Blocked, 
             FichierLog.Chemin 
         FROM Server 
@@ -212,6 +213,52 @@ function update_server($pdo, $id, $nom, $ip, $protocol, $os, $chemin_log) {
         return ["success" => true, "message" => "Serveur mis à jour avec succès !"];
     } catch (PDOException $e) {
         return ["success" => false, "message" => "Erreur SQL : " . $e->getMessage()];
+    }
+}
+
+function getServer($pdo) {
+    try {
+        $stmt = $pdo->prepare("
+        SELECT 
+            Server.ID, 
+            Server.Nom, 
+            Server.IP, 
+            Server.Protocol, 
+            Server.Type_OS,
+            Server.Is_Compromised ,
+            Server.Is_Blocked, 
+            FichierLog.Chemin 
+        FROM Server 
+        LEFT JOIN FichierLog ON Server.ID = FichierLog.Id_Serveur
+        ");
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (PDOException $e) {
+        return [];
+    }
+}
+
+function countStats($pdo)  {
+    $stmtStats = $pdo->query("SELECT 
+    (SELECT COUNT(*) FROM Server WHERE Is_Compromised = 1) as total_compromis,
+    (SELECT COUNT(*) FROM Server WHERE Is_blocked = 1) as total_bloques");
+    return $stmtStats->fetch(PDO::FETCH_ASSOC);
+}
+function unblock_server($pdo, $idServeur) {
+    try {
+        $stmt = $pdo->prepare("UPDATE Server SET Is_Blocked = 0 , Is_Compromised = 0 WHERE ID = ?");
+        return $stmt->execute([$idServeur]);
+    } catch (PDOException $e) {
+        return false;
+    }
+}
+
+function block_server($pdo, $idServeur) {
+    try {
+        $stmt = $pdo->prepare("UPDATE Server SET Is_Blocked = 1 WHERE ID = ?");
+        return $stmt->execute([$idServeur]);
+    } catch (PDOException $e) {
+        return false;
     }
 }
 ?>
