@@ -1,7 +1,11 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    header('Location: index.php');
+    exit();
+}
+require_once("Securlog.php");
+$pdo = Connection();
 
 require_once("Securlog.php");
 $pdo = Connection();
@@ -27,6 +31,8 @@ $stats = countStats($pdo);
 $totalCompromis = $stats['total_compromis'] ?? 0;
 $totalBloques = $stats['total_bloques'] ?? 0;
 $serveurs = getTousLesServeurs($pdo);
+$attaquesBloquees = get_attaques_bloquees($pdo);
+$ipBannies = get_ip_bannies($pdo);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -114,14 +120,14 @@ $serveurs = getTousLesServeurs($pdo);
                     <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-600 text-xl mr-4"><i class="fa-solid fa-skull"></i></div>
                     <div>
                         <p class="text-sm text-gray-500 font-medium">Attaques bloquées (24h)</p>
-                        <p class="text-2xl font-bold text-gray-800">1,248</p>
+                        <p class="text-2xl font-bold text-gray-800"><?php echo number_format($attaquesBloquees, 0, ',', ' '); ?></p>
                     </div>
                 </div>
                 <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex items-center">
                     <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 text-xl mr-4"><i class="fa-solid fa-ban"></i></div>
                     <div>
                         <p class="text-sm text-gray-500 font-medium">IP Bannies</p>
-                        <p class="text-2xl font-bold text-gray-800">42</p>
+                        <p class="text-2xl font-bold text-gray-800"><?php echo number_format($ipBannies, 0, ',', ' '); ?></p>
                     </div>
                 </div>
                 <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex items-center">

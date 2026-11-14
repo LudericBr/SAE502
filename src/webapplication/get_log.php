@@ -1,6 +1,7 @@
 <?php
 // get_log.php
 require_once("Securlog.php");
+$pdo = Connection();
 
 $file = $_GET['file'] ?? '';
 $search = strtolower($_GET['search'] ?? '');
@@ -11,13 +12,18 @@ if (empty($file)) {
     exit;
 }
 
-// Appel direct de la fonction avec l'IP en dur
-$rawContent = recupererLogDistant($file);
+$stmtServ = $pdo->prepare("
+    SELECT Server.ID, Server.IP 
+    FROM Server 
+    JOIN FichierLog ON Server.ID = FichierLog.Id_Serveur 
+    WHERE FichierLog.Chemin = :chemin LIMIT 1
+");
+$stmtServ->execute(['chemin' => $file]);
+$infoServer = $stmtServ->fetch(PDO::FETCH_ASSOC);
+$idServeur = $infoServer['ID'] ?? null;
+$ipServer = $infoServer['IP'] ?? '127.0.0.1';
 
-if (strpos($rawContent, 'Erreur') === 0) {
-    echo '<span class="text-red-500 font-bold">' . htmlspecialchars($rawContent) . '</span>';
-    exit;
-}
+$rawContent = recupererLogDistant($file);
 
 $lines = explode("\n", $rawContent);
 $lines = array_filter($lines, fn($line) => trim($line) !== '');
@@ -36,13 +42,23 @@ foreach ($lines as $line) {
     $hasResults = true;
     $safeLine = htmlspecialchars($line);
 
+    $isCritical = (strpos($line, 'CRITICAL') !== false || strpos($line, ' 500 ') !== false || strpos($line, 'wp-admin') !== false || strpos($line, 'cmd=') !== false);
+    
+    if ($isCritical && $idServeur) {
+        if (function_exists('traiterLogCritique')) {
+            @traiterLogCritique($pdo, $idServeur, $line, $ipServer);
+        }
+    }
+
+    // Affichage avec les couleurs dans le terminal de la page de logs
     if (strpos($line, 'CRITICAL') !== false || strpos($line, ' 500 ') !== false) {
         echo '<div class="text-red-500 font-bold bg-red-950/40 px-2 py-0.5 rounded block my-1">' . $safeLine . '</div>';
     } 
-    elseif (strpos($line, 'WARNING') !== false || strpos($line, ' 404 ') !== false || strpos($line, ' 403 ') !== false) {
+    // MODIFICATION : Ajout de la détection des erreurs d'authentification / 401 / failed / invalid
+    elseif (strpos($line, 'WARNING') !== false || strpos($line, ' 404 ') !== false || strpos($line, ' 403 ') !== false || strpos($line, ' 401 ') !== false || stripos($line, 'failed') !== false || stripos($line, 'invalid') !== false || stripos($line, 'password') !== false) {
         echo '<div class="text-yellow-400 font-semibold px-2 py-0.5">' . $safeLine . '</div>';
     } 
-    elseif (strpos($line, 'ERROR') !== false) {
+    elseif (strpos($line, 'ERROR') !== false || stripos($line, 'auth') !== false) {
         echo '<div class="text-orange-500 font-bold px-2 py-0.5">' . $safeLine . '</div>';
     }
     else {

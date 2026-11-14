@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
     </style>
 </head>
-<body class="min-h-screen flex items-center justify-center text-gray-800 p-4">>
+<body class="min-h-screen flex items-center justify-center text-gray-800 p-4">
     <div class="max-w-md w-full">
         <!-- En-tête / Logo -->
         <div class="text-center mb-8">
