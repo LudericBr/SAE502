@@ -240,6 +240,7 @@ function block_server($pdo, $idServeur) {
 
 function recupererLogDistant($cheminFichier, $token = "MON_TOKEN_SUPER_SECRET") {
     $ipDev = "192.168.56.3"; 
+
     $url = "http://" . $ipDev . "/api_logs.php?token=" . urlencode($token) . "&chemin=" . urlencode($cheminFichier);
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -348,3 +349,5 @@ function get_navigateurs($pdo) {
     }
 }
 ?>
+
+
