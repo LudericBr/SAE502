@@ -61,16 +61,18 @@ function getServeursEtFichiersLogs($pdo) {
         $stmt = $pdo->prepare("
             SELECT 
                 Server.Nom AS Nom_Serveur, 
+                Server.IP,
                 FichierLog.Chemin, 
                 FichierLog.Nom_Fichier 
             FROM Server 
-            JOIN FichierLog ON Server.ID = FichierLog.Id_Serveur
+            LEFT JOIN FichierLog ON Server.ID = FichierLog.Id_Serveur
         ");
         $stmt->execute();
         $resultats = $stmt->fetchAll(PDO::FETCH_ASSOC);
         $serveurs = [];
         foreach ($resultats as $row) {
             $nomServ = $row['Nom_Serveur'];
+            $ipServ = $row['IP'];
             $categorie = "Autres";
             $icon = 'fa-server text-blue-500';
             if (stripos($nomServ, 'mysql') !== false || stripos($nomServ, 'database') !== false) {
@@ -91,11 +93,14 @@ function getServeursEtFichiersLogs($pdo) {
                     'logs' => []
                 ];
             }
-            $serveurs[$categorie]['logs'][] = [
-                'nom' => $row['Nom_Serveur'], // <-- On affiche le nom du serveur à la place du nom du fichier
-                'chemin' => $row['Chemin'],   // Le chemin réel du fichier reste bien conservé pour charger les logs en arrière-plan
-                'type' => 'fa-file-lines'
-            ];
+            if (!empty($row['Chemin'])) {
+                $serveurs[$categorie]['logs'][] = [
+                    'nom' => $row['Nom_Serveur'],
+                    'ip' => $ipServ,
+                    'chemin' => $row['Chemin'],
+                    'type' => 'fa-file-lines'
+                ];
+            }
         }
         return $serveurs;
     } catch (PDOException $e) {
@@ -105,20 +110,17 @@ function getServeursEtFichiersLogs($pdo) {
 
 function add_server($pdo, $nom, $ip, $protocol, $os, $chemin_log) {
     try {
-
         $sqlServer = "INSERT INTO Server (Nom, IP, Protocol, Type_OS) VALUES (:nom, :ip, :protocol, :os)";
         $stmt = $pdo->prepare($sqlServer);
         $stmt->execute([
             'nom' => $nom,
             'ip' => $ip,
-            'protocol' => $protocol ,
+            'protocol' => $protocol,
             'os' => $os
         ]);
         
-        // Récupérer l'ID du serveur qui vient d'être inséré
         $idServeur = $pdo->lastInsertId();
 
-        // 2. Insertion du chemin du fichier log associé dans la table FichierLog
         if (!empty($chemin_log)) {
             $nomFichier = basename($chemin_log);
             $sqlLog = "INSERT INTO FichierLog (Id_Serveur, Nom_Fichier, Chemin) VALUES (:id_serveur, :nom_fichier, :chemin)";
@@ -133,14 +135,11 @@ function add_server($pdo, $nom, $ip, $protocol, $os, $chemin_log) {
         return ["success" => true, "message" => "Serveur ajouté avec succès !"];
     } catch (PDOException $e) {
         return ["success" => false, "message" => "Erreur SQL : " . $e->getMessage()];
-    } catch (PDOException $e) {
-    // Affiche l'erreur exacte renvoyée par MySQL
-    die("Erreur SQL : " . $e->getMessage());
-}
+    }
 }
 
 function getTousLesServeurs($pdo) {
-     try {
+    try {
         $stmt = $pdo->prepare("
         SELECT 
             Server.ID, 
@@ -148,7 +147,7 @@ function getTousLesServeurs($pdo) {
             Server.IP, 
             Server.Protocol, 
             Server.Type_OS,
-            Server.Is_Compromised ,
+            Server.Is_Compromised,
             Server.Is_Blocked, 
             FichierLog.Chemin 
         FROM Server 
@@ -163,11 +162,9 @@ function getTousLesServeurs($pdo) {
 
 function delete_server($pdo, $id) {
     try {
-        // Optionnel : supprimer d'abord les fichiers de logs associés pour éviter les erreurs de contrainte étrangère (Foreign Key)
         $stmtLog = $pdo->prepare("DELETE FROM FichierLog WHERE Id_Serveur = :id");
         $stmtLog->execute(['id' => $id]);
 
-        // Ensuite, supprimer le serveur
         $stmtServer = $pdo->prepare("DELETE FROM Server WHERE ID = :id");
         $stmtServer->execute(['id' => $id]);
 
@@ -216,34 +213,13 @@ function update_server($pdo, $id, $nom, $ip, $protocol, $os, $chemin_log) {
     }
 }
 
-function getServer($pdo) {
-    try {
-        $stmt = $pdo->prepare("
-        SELECT 
-            Server.ID, 
-            Server.Nom, 
-            Server.IP, 
-            Server.Protocol, 
-            Server.Type_OS,
-            Server.Is_Compromised ,
-            Server.Is_Blocked, 
-            FichierLog.Chemin 
-        FROM Server 
-        LEFT JOIN FichierLog ON Server.ID = FichierLog.Id_Serveur
-        ");
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    } catch (PDOException $e) {
-        return [];
-    }
-}
-
 function countStats($pdo)  {
     $stmtStats = $pdo->query("SELECT 
     (SELECT COUNT(*) FROM Server WHERE Is_Compromised = 1) as total_compromis,
     (SELECT COUNT(*) FROM Server WHERE Is_blocked = 1) as total_bloques");
     return $stmtStats->fetch(PDO::FETCH_ASSOC);
 }
+
 function unblock_server($pdo, $idServeur) {
     try {
         $stmt = $pdo->prepare("UPDATE Server SET Is_Blocked = 0 , Is_Compromised = 0 WHERE ID = ?");
@@ -255,10 +231,34 @@ function unblock_server($pdo, $idServeur) {
 
 function block_server($pdo, $idServeur) {
     try {
-        $stmt = $pdo->prepare("UPDATE Server SET Is_Blocked = 1 WHERE ID = ?");
+        $stmt = $pdo->prepare("UPDATE Server SET Is_Blocked = 1, Is_Compromised = 0  WHERE ID = ?");
         return $stmt->execute([$idServeur]);
     } catch (PDOException $e) {
         return false;
     }
+}
+
+// --- RECUPERATION DISTANTE AVEC IP EN DUR ---
+function recupererLogDistant($cheminFichier, $token = "MON_TOKEN_SUPER_SECRET") {
+    // IP de votre machine de dev écrite en dur ici :
+    $ipDev = "192.168.56.2"; 
+    
+    $url = "http://" . $ipDev . "/api_logs.php?token=" . urlencode($token) . "&chemin=" . urlencode($cheminFichier);
+    
+    $ch = curl_init($url);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+    $contenuLog = curl_exec($ch);
+    
+    if (curl_errno($ch)) {
+        return "Erreur cURL : " . curl_error($ch);
+    }
+    
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    if ($httpCode !== 200) {
+        return "Erreur HTTP $httpCode : Impossible de récupérer le log distant depuis la machine de dev ($ipDev).";
+    }
+    
+    return $contenuLog;
 }
 ?>
