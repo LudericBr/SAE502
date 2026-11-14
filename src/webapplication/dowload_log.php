@@ -1,26 +1,27 @@
 <?php
 // download_log.php
+require_once("Securlog.php");
 
 $file = $_GET['file'] ?? '';
-
-// Sécurité : on vérifie que le fichier existe
-if (empty($file) || !file_exists($file)) {
-    die("Erreur : Le fichier demandé n'existe pas ou est inaccessible.");
+if (empty($file)) {
+    die("Erreur : Aucun fichier spécifié.");
 }
 
-// On récupère juste le nom du fichier (ex: access.log) pour le nom du téléchargement
 $filename = basename($file);
+$content = recupererLogDistant($file);
 
-// On envoie les headers HTTP pour forcer le téléchargement
+if (strpos($content, 'Erreur') === 0) {
+    die($content);
+}
+
 header('Content-Description: File Transfer');
 header('Content-Type: text/plain');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 header('Expires: 0');
 header('Cache-Control: must-revalidate');
 header('Pragma: public');
-header('Content-Length: ' . filesize($file));
+header('Content-Length: ' . strlen($content));
 
-// On lit le fichier et on l'envoie au client
-readfile($file);
+echo $content;
 exit;
 ?>

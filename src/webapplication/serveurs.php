@@ -77,7 +77,6 @@ $serveursList = getTousLesServeurs($pdo);
             </div>
         </div>
     </aside>
-
     <!-- Main Content -->
     <main class="flex-1 flex flex-col h-screen overflow-hidden">
         <!-- Header -->
@@ -86,7 +85,6 @@ $serveursList = getTousLesServeurs($pdo);
                 <h1 class="text-xl font-semibold text-gray-800">Configuration des Serveurs Distants</h1>
             </div>
         </header>
-
         <!-- Content Area -->
         <div class="flex-1 overflow-y-auto p-4 md:p-6">
             <div class="flex justify-between items-center mb-6">
@@ -98,7 +96,6 @@ $serveursList = getTousLesServeurs($pdo);
                     <i class="fa-solid fa-plus mr-2"></i> Ajouter un serveur
                 </button>
             </div>
-
             <!-- Table Serveurs -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                 <table class="w-full text-sm text-left text-gray-500">
