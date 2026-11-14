@@ -1,16 +1,15 @@
 version: '3.8'
 
 services:
-  # 1. Serveur Web Apache Principal (avec le site web)
+  # 1. Serveur Web Apache Principal
   apache-main:
     image: httpd:2.4-alpine
     container_name: apache-main
     restart: unless-stopped
     ports:
       - "80:80"
-    # Si vous voulez lier un dossier local pour votre site web, décommentez la ligne ci-dessous :
-    # volumes:
-    #   - ./html:/usr/local/apache2/htdocs/
+     volumes:
+       - ./html:/usr/local/apache2/htdocs/
 
   # 2. Serveur MySQL (utilisé par apache-main et votre VM de dev)
   mysql:
@@ -32,10 +31,12 @@ services:
       - "2222:22"
     command: user:password:1001:1001:upload
 
-  # 4. Serveur Apache Secondaire ("dont on se fout")
+  # 4. Serveur Apache Secondaire
   apache-secondary:
     image: httpd:2.4-alpine
     container_name: apache-secondary
     restart: unless-stopped
     ports:
       - "8080:80"
+    volumes:
+      -  ./html:/usr/local/apache2/htdocs/
