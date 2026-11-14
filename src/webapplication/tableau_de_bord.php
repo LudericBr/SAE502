@@ -59,7 +59,7 @@ $statutsHttpStats  = get_statuts_http($pdo);  // ex: ['Succes (200)' => 1450, 'R
                 <span class="font-medium">Alertes Intrusion</span>
             </a>
         </nav>
-        <div class="p-4 border-t border-slate-700">
+        <div class="p-4 border-t border-slate-700 flex items-center justify-between">
             <div class="flex items-center">
                 <img src="https://placehold.co/40x40/3b82f6/ffffff?text=AD" alt="Admin" class="w-10 h-10 rounded-full border-2 border-slate-600">
                 <div class="ml-3">
@@ -67,6 +67,10 @@ $statutsHttpStats  = get_statuts_http($pdo);  // ex: ['Succes (200)' => 1450, 'R
                     <p class="text-xs text-slate-400">Projet SAE</p>
                 </div>
             </div>
+            <!-- Bouton Logout -->
+            <a href="logout.php" title="Se déconnecter" class="text-slate-400 hover:text-red-400 transition-colors p-2 rounded-lg hover:bg-slate-800">
+                <i class="fa-solid fa-right-from-bracket text-lg"></i>
+            </a>
         </div>
     </aside>
 
