@@ -238,27 +238,113 @@ function block_server($pdo, $idServeur) {
     }
 }
 
-// --- RECUPERATION DISTANTE AVEC IP EN DUR ---
 function recupererLogDistant($cheminFichier, $token = "MON_TOKEN_SUPER_SECRET") {
-    // IP de votre machine de dev écrite en dur ici :
     $ipDev = "192.168.56.3"; 
-    
     $url = "http://" . $ipDev . "/api_logs.php?token=" . urlencode($token) . "&chemin=" . urlencode($cheminFichier);
-    
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 5);
     $contenuLog = curl_exec($ch);
-    
     if (curl_errno($ch)) {
         return "Erreur cURL : " . curl_error($ch);
     }
-    
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     if ($httpCode !== 200) {
         return "Erreur HTTP $httpCode : Impossible de récupérer le log distant depuis la machine de dev ($ipDev).";
     }
-    
     return $contenuLog;
+}
+
+
+function traiterLogCritique($pdo, $idServeur, $requete, $ipSource) {
+    try {
+        $check = $pdo->prepare("SELECT ID FROM CriticalLogs WHERE Id_Serveur = :id AND Requete = :req AND Date_Heure >= NOW() - INTERVAL 1 MINUTE");
+        $check->execute(['id' => $idServeur, 'req' => $requete]);
+        if ($check->fetch()) {
+            return; 
+        }
+        $stmtLog = $pdo->prepare("INSERT INTO CriticalLogs (Id_Serveur, Requete, IP_Source, Date_Heure) VALUES (:id_serv, :req, :ip, NOW())");
+        $stmtLog->execute([
+            'id_serv' => $idServeur,
+            'req' => $requete,
+            'ip' => $ipSource
+        ]);
+        $stmtServ = $pdo->prepare("SELECT Compteur_Critiques, Seuil_Blocage, Is_Blocked, Is_Compromised FROM Server WHERE ID = :id");
+        $stmtServ->execute(['id' => $idServeur]);
+        $serveur = $stmtServ->fetch(PDO::FETCH_ASSOC);
+        if ($serveur && $serveur['Is_Blocked'] == 0) {
+            $nouveauxCritiques = $serveur['Compteur_Critiques'] + 1;
+            $seuilCompromis = 10; 
+            $estCompromis = ($nouveauxCritiques >= $seuilCompromis) ? 1 : 0;
+            $stmtUpdate = $pdo->prepare("
+                UPDATE Server 
+                SET Compteur_Critiques = :compteur, 
+                    Is_Compromised = :compromised 
+                WHERE ID = :id
+            ");
+            $stmtUpdate->execute([
+                'compteur' => $nouveauxCritiques,
+                'compromised' => $estCompromis,
+                'id' => $idServeur
+            ]);
+        }
+    } catch (PDOException $e) {}
+}
+
+
+function get_attaques_bloquees($pdo) {
+    try {
+        $stmt = $pdo->prepare("SELECT Valeur FROM DashboardStats WHERE Type_Stat = 'ATTAQUE' AND Cle = 'Attaques_Bloquees_24h' LIMIT 1");
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result ? $result['Valeur'] : 0;
+    } catch (PDOException $e) {
+        return 0;
+    }
+}
+
+
+function get_ip_bannies($pdo) {
+    try {
+        $stmt = $pdo->prepare("SELECT Valeur FROM DashboardStats WHERE Type_Stat = 'ATTAQUE' AND Cle = 'IP_Bannies' LIMIT 1");
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $result ? $result['Valeur'] : 0;
+    } catch (PDOException $e) {
+        return 0;
+    }
+}
+
+
+function get_statuts_http($pdo) {
+    try {
+        $stmt = $pdo->prepare("SELECT Cle, Valeur FROM DashboardStats WHERE Type_Stat = 'STATUT_HTTP'");
+        $stmt->execute();
+        $resultats = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        $stats = [];
+        foreach ($resultats as $row) {
+            $stats[$row['Cle']] = $row['Valeur'];
+        }
+        return $stats;
+    } catch (PDOException $e) {
+        return [];
+    }
+}
+
+function get_navigateurs($pdo) {
+    try {
+        $stmt = $pdo->prepare("SELECT Cle, Valeur FROM DashboardStats WHERE Type_Stat = 'NAVIGATEUR'");
+        $stmt->execute();
+        $resultats = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        $navigateurs = [];
+        foreach ($resultats as $row) {
+            $navigateurs[$row['Cle']] = $row['Valeur'];
+        }
+        return $navigateurs;
+    } catch (PDOException $e) {
+        return [];
+    }
 }
 ?>

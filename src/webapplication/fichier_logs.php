@@ -1,4 +1,11 @@
 <?php
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    header('Location: index.php');
+    exit();
+}
+require_once("Securlog.php");
+$pdo = Connection();
 require_once("Securlog.php");
 $pdo = Connection();
 $serveurs = getServeursEtFichiersLogs($pdo);
@@ -145,6 +152,7 @@ if (!empty($serveurs)) {
     <script>
         let currentFile = '<?php echo addslashes($defaultFile); ?>';
         let autoScroll = true;
+
         function changeFile(filePath, btnElement) {
             currentFile = filePath;
             document.getElementById('activeFilePath').textContent = filePath;
@@ -155,14 +163,18 @@ if (!empty($serveurs)) {
             document.getElementById('log-container').innerHTML = 'Chargement de ' + filePath + '...';
             fetchLogs(true);
         }
+
         document.getElementById('log-container').addEventListener('scroll', function() {
             const isAtBottom = this.scrollHeight - this.scrollTop <= this.clientHeight + 10;
             autoScroll = isAtBottom;
         });
+
         function fetchLogs(forceScroll = false) {
+            if (!currentFile) return;
             const search = document.getElementById('searchInput').value;
             const severity = document.getElementById('severityFilter').value;
             const url = `get_log.php?file=${encodeURIComponent(currentFile)}&search=${encodeURIComponent(search)}&severity=${encodeURIComponent(severity)}`;
+            
             fetch(url)
                 .then(response => {
                     if (!response.ok) throw new Error('Erreur HTTP ' + response.status);
@@ -183,10 +195,20 @@ if (!empty($serveurs)) {
                     document.getElementById('log-container').innerHTML = '<span class="text-red-500 font-bold">Erreur : ' + error.message + '</span>';
                 });
         }
+
         function downloadLog() {
+            if (!currentFile) return;
             window.location.href = `download_log.php?file=${encodeURIComponent(currentFile)}`;
         }
-        fetchLogs(true);
+
+        // Lancement initial au chargement de la page
+        if (currentFile) {
+            fetchLogs(true);
+        } else {
+            document.getElementById('log-container').innerHTML = '<span class="text-yellow-400">Aucun fichier log disponible.</span>';
+        }
+
+        // Actualisation automatique toutes les 3 secondes
         setInterval(() => fetchLogs(), 3000);
     </script>
 </body>

@@ -1,3 +1,19 @@
+<?php
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    header('Location: index.php');
+    exit();
+}
+require_once("Securlog.php");
+$pdo = Connection();
+// tableau_de_bord.php
+require_once("Securlog.php");
+$pdo = Connection();
+
+// Récupération des statistiques depuis la base de données via nos fonctions
+$navigateursStats = get_navigateurs($pdo); // ex: ['Chrome' => 50, 'Firefox' => 45, 'Opera GX' => 30, 'Safari' => 25]
+$statutsHttpStats  = get_statuts_http($pdo);  // ex: ['Succes (200)' => 1450, 'Redirection (30x)' => 320, ...]
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -82,7 +98,7 @@
             <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
                     <h2 class="text-lg font-semibold text-gray-800">
-                        <i class="fa-solid fa-list text-slate-500 mr-2"></i> Fichier access.log (Extrait récent)
+                        <i class="fa-solid fa-list text-slate-500 mr-2"></i>Récapitulatif
                     </h2>
                     <span class="text-sm px-2 py-1 bg-green-100 text-green-700 rounded-md font-medium">Temps Réel</span>
                 </div>
@@ -104,7 +120,7 @@
                 </div>
             </section>
 
-            <!-- SECTION 2 : Statistiques et Détections (Nouvelle disposition avec graphiques) -->
+            <!-- SECTION 2 : Statistiques et Détections -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 
                 <!-- 1. Adresse IP / Fréquence (Tableau) -->
@@ -123,7 +139,7 @@
                     </div>
                 </section>
 
-                <!-- 2. Graphique : Navigateurs (Doughnut) -->
+                <!-- 2. Graphique : Navigateurs (Doughnut) - Alimenté par la BDD -->
                 <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden lg:col-span-1 flex flex-col">
                     <div class="px-5 py-4 border-b border-gray-200 bg-gray-50 shrink-0">
                         <h2 class="text-md font-semibold text-gray-800">
@@ -135,7 +151,7 @@
                     </div>
                 </section>
 
-                <!-- 3. Graphique : Statuts HTTP (Pie) -->
+                <!-- 3. Graphique : Statuts HTTP (Pie) - Alimenté par la BDD -->
                 <section class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden lg:col-span-1 flex flex-col">
                     <div class="px-5 py-4 border-b border-gray-200 bg-gray-50 shrink-0">
                         <h2 class="text-md font-semibold text-gray-800">
@@ -167,7 +183,8 @@
     </main>
 
     <script>
-        // Configuration des générateurs de données
+        const dbBrowserData = <?php echo json_encode($navigateursStats); ?>; 
+        const dbStatusData = <?php echo json_encode($statutsHttpStats); ?>;
         const ips = ['192.168.1.10', '192.168.1.45', '10.0.0.5', '172.16.254.1', '8.8.8.8', '45.22.12.90', '192.168.1.105', '203.0.113.42', '198.51.100.2'];
         const browsers = [
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/114.0.0.0', 
@@ -273,32 +290,16 @@
             });
         }
 
-        // 3. Graphiques Chart.js
-        function renderCharts(logs) {
-            // Préparation des données Navigateurs
-            const browserMap = {};
-            // Préparation des données Statuts HTTP
-            const statusMap = { 'Succès (200)': 0, 'Redirection (30x)': 0, 'Erreur Client (40x)': 0, 'Erreur Serveur (50x)': 0 };
-
-            logs.forEach(log => {
-                // Remplissage Browser
-                browserMap[log.browser] = (browserMap[log.browser] || 0) + 1;
-                
-                // Remplissage Statuts
-                if(log.status === 200) statusMap['Succès (200)']++;
-                else if(log.status >= 300 && log.status < 400) statusMap['Redirection (30x)']++;
-                else if(log.status >= 400 && log.status < 500) statusMap['Erreur Client (40x)']++;
-                else if(log.status >= 500) statusMap['Erreur Serveur (50x)']++;
-            });
-
+        // 3. Graphiques Chart.js alimentés par la BDD
+        function renderCharts() {
             // Graphique Navigateurs (Doughnut)
             const ctxBrowser = document.getElementById('browserChart').getContext('2d');
             new Chart(ctxBrowser, {
                 type: 'doughnut',
                 data: {
-                    labels: Object.keys(browserMap),
+                    labels: Object.keys(dbBrowserData),
                     datasets: [{
-                        data: Object.values(browserMap),
+                        data: Object.values(dbBrowserData),
                         backgroundColor: ['#3b82f6', '#f97316', '#0ea5e9', '#94a3b8'],
                         borderWidth: 0
                     }]
@@ -314,9 +315,9 @@
             new Chart(ctxStatus, {
                 type: 'pie',
                 data: {
-                    labels: Object.keys(statusMap),
+                    labels: Object.keys(dbStatusData),
                     datasets: [{
-                        data: Object.values(statusMap),
+                        data: Object.values(dbStatusData),
                         backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#ef4444'],
                         borderWidth: 0
                     }]
@@ -369,7 +370,7 @@
             const mockLogs = generateMockLogs(150);
             renderLogTable(mockLogs);
             renderIPStats(mockLogs);
-            renderCharts(mockLogs);
+            renderCharts(); // Chargement des graphiques avec les données de la BDD
             renderSensitiveAlerts(mockLogs);
         });
     </script>

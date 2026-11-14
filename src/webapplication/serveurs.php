@@ -1,6 +1,12 @@
 <?php
+session_start();
+if (!isset($_SESSION['user_id'])) {
+    header('Location: index.php');
+    exit();
+}
 require_once("Securlog.php");
-
+$pdo = Connection();
+require_once("Securlog.php");
 $pdo = Connection();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_server'])) {
