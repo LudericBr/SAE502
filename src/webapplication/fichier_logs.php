@@ -177,7 +177,10 @@ if (!empty($serveurs)) {
             if (!currentFile) return;
             const search = document.getElementById('searchInput').value;
             const severity = document.getElementById('severityFilter').value;
-            const url = `get_log.php?file=${encodeURIComponent(currentFile)}&search=${encodeURIComponent(search)}&severity=${encodeURIComponent(severity)}`;
+            const time = document.getElementById('timeFilter').value; // AJOUT : Récupération du filtre temps
+            
+            // AJOUT : Passage du paramètre &time= dans l'URL
+            const url = `get_log.php?file=${encodeURIComponent(currentFile)}&search=${encodeURIComponent(search)}&severity=${encodeURIComponent(severity)}&time=${encodeURIComponent(time)}`;
             
             fetch(url)
                 .then(response => {
