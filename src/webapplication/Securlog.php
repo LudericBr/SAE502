@@ -238,7 +238,7 @@ function block_server($pdo, $idServeur) {
     }
 }
 
-function recupererLogDistant($cheminFichier, $token = "MON_TOKEN_SUPER_SECRET") {
+function recupererLogDistant($cheminFichier, $token = "fnfueridneivndjjedednveiuvneiun") {
     $ipDev = "192.168.56.3"; 
     $url = "http://" . $ipDev . "/api_logs.php?token=" . urlencode($token) . "&chemin=" . urlencode($cheminFichier);
     $ch = curl_init($url);
