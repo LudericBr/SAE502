@@ -1,6 +1,6 @@
 <?php
 // Active l'affichage des erreurs pour le debug
-$secret_token = "MON_TOKEN_SUPER_SECRET";
+$secret_token = "fnfueridneivndjjedednveiuvneiun";
 
 if (!isset($_GET['token']) || $_GET['token'] !== $secret_token) {
     http_response_code(403);
