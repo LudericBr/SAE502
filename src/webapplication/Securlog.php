@@ -258,24 +258,37 @@ function recupererLogDistant($cheminFichier, $token = "MON_TOKEN_SUPER_SECRET") 
 
 function traiterLogCritique($pdo, $idServeur, $requete, $ipSource) {
     try {
+        // Tronquer la requête si elle est trop longue pour éviter les erreurs SQL (ex: max 255 ou 500 caractères)
+        $requeteClean = substr($requete, 0, 500);
+
+        // 1. Anti-spam : Vérifie si la même requête critique n'a pas déjà été enregistrée dans la dernière minute
         $check = $pdo->prepare("SELECT ID FROM CriticalLogs WHERE Id_Serveur = :id AND Requete = :req AND Date_Heure >= NOW() - INTERVAL 1 MINUTE");
-        $check->execute(['id' => $idServeur, 'req' => $requete]);
+        $check->execute(['id' => $idServeur, 'req' => $requeteClean]);
         if ($check->fetch()) {
             return; 
         }
+
         $stmtLog = $pdo->prepare("INSERT INTO CriticalLogs (Id_Serveur, Requete, IP_Source, Date_Heure) VALUES (:id_serv, :req, :ip, NOW())");
         $stmtLog->execute([
             'id_serv' => $idServeur,
-            'req' => $requete,
+            'req' => $requeteClean,
             'ip' => $ipSource
         ]);
+
+        $stmtAlerte = $pdo->prepare("INSERT INTO Alerte (Type_alerte, Message, Date_heure) VALUES ('CRITICAL', :msg, NOW())");
+        $stmtAlerte->execute([
+            'msg' => "Alerte critique sur serveur ID $idServeur (IP: $ipSource) : $requeteClean"
+        ]);
+
         $stmtServ = $pdo->prepare("SELECT Compteur_Critiques, Seuil_Blocage, Is_Blocked, Is_Compromised FROM Server WHERE ID = :id");
         $stmtServ->execute(['id' => $idServeur]);
         $serveur = $stmtServ->fetch(PDO::FETCH_ASSOC);
+
         if ($serveur && $serveur['Is_Blocked'] == 0) {
             $nouveauxCritiques = $serveur['Compteur_Critiques'] + 1;
-            $seuilCompromis = 10; 
-            $estCompromis = ($nouveauxCritiques >= $seuilCompromis) ? 1 : 0;
+            $seuil = !empty($serveur['Seuil_Blocage']) ? intval($serveur['Seuil_Blocage']) : 10; 
+            $estCompromis = ($nouveauxCritiques >= $seuil) ? 1 : $serveur['Is_Compromised'];
+
             $stmtUpdate = $pdo->prepare("
                 UPDATE Server 
                 SET Compteur_Critiques = :compteur, 
@@ -288,7 +301,10 @@ function traiterLogCritique($pdo, $idServeur, $requete, $ipSource) {
                 'id' => $idServeur
             ]);
         }
-    } catch (PDOException $e) {}
+    } catch (PDOException $e) {
+        // En production, tu peux logger l'erreur dans un fichier error_log si besoin
+        // error_log($e->getMessage());
+    }
 }
 
 

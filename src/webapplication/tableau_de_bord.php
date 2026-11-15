@@ -80,15 +80,6 @@ $statutsHttpStats  = get_statuts_http($pdo);
                 </button>
                 <h1 class="text-xl font-semibold text-gray-800">Analyse Serveur Web (Apache)</h1>
             </div>
-            <div class="flex items-center space-x-4">
-                <div class="relative">
-                    <i class="fa-solid fa-bell text-gray-500 text-lg cursor-pointer hover:text-blue-600"></i>
-                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">3</span>
-                </div>
-                <button class="bg-slate-100 text-slate-600 px-3 py-1.5 rounded text-sm font-medium hover:bg-slate-200 transition">
-                    <i class="fa-solid fa-download mr-1"></i> Exporter
-                </button>
-            </div>
         </header>
 
         <!-- Content Scrollable Area -->
@@ -162,22 +153,6 @@ $statutsHttpStats  = get_statuts_http($pdo);
                         <canvas id="statusChart"></canvas>
                     </div>
                 </section>
-
-                <!-- 4. Détection de requêtes sensibles (Alertes) -->
-                <section class="bg-white rounded-xl shadow-sm border border-red-200 overflow-hidden lg:col-span-1 flex flex-col">
-                    <div class="px-5 py-4 border-b border-red-200 bg-red-50 flex justify-between items-center shrink-0">
-                        <h2 class="text-md font-semibold text-red-800">
-                            <i class="fa-solid fa-triangle-exclamation text-red-600 mr-2"></i> Menaces
-                        </h2>
-                        <span id="alert-count" class="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full">0</span>
-                    </div>
-                    <div class="table-container flex-1 overflow-y-auto p-2 bg-red-50/10 max-h-[250px]">
-                        <div id="sensitive-alerts-container" class="space-y-2">
-                            <!-- Les alertes seront injectées ici -->
-                        </div>
-                    </div>
-                </section>
-
             </div>
         </div>
     </main>

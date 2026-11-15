@@ -28,12 +28,12 @@ $rawContent = recupererLogDistant($file);
 
 $lines = explode("\n", $rawContent);
 $lines = array_filter($lines, fn($line) => trim($line) !== '');
-$lines = array_slice($lines, -1000); // On prend un peu plus large pour filtrer ensuite par date
+$lines = array_slice($lines, -1000); 
 
 $hasResults = false;
 $now = time();
 
-// Calcul de la limite de temps en secondes
+// Calcul de la limite de temps en secondes (CORRIGÉ)
 $timeLimit = 0;
 if ($timeFilter === '24h') {
     $timeLimit = $now - (24 * 3600);
@@ -44,15 +44,13 @@ if ($timeFilter === '24h') {
 }
 
 foreach ($lines as $line) {
-    // 1. Filtrage par recherche textuelle (IP, endpoint, etc.)
     if ($search !== '' && strpos(strtolower($line), $search) === false) {
         continue;
     }
-
-    // 2. Détermination dynamique de la sévérité réelle de la ligne (selon tes règles)
-    $lineSeverity = 'INFO'; // Par défaut (2xx / Autres)
+    
+    $lineSeverity = 'INFO';
     $isCritical = false;
-
+    
     if (strpos($line, 'CRITICAL') !== false || strpos($line, ' 500 ') !== false || strpos($line, ' 502 ') !== false || strpos($line, ' 503 ') !== false || strpos($line, 'wp-admin') !== false || strpos($line, 'cmd=') !== false) {
         $lineSeverity = 'CRITICAL';
         $isCritical = true;
@@ -63,19 +61,16 @@ foreach ($lines as $line) {
     elseif (strpos($line, 'WARNING') !== false || stripos($line, 'Warning') !== false || strpos($line, ' 301 ') !== false || strpos($line, ' 302 ') !== false || strpos($line, ' 304 ') !== false) {
         $lineSeverity = 'WARNING';
     }
-
-    // 3. Filtrage par le menu déroulant "Sévérité"
+    
     if ($severity !== '' && $lineSeverity !== $severity) {
         continue;
     }
-
-    // 4. Filtrage temporel (si le log contient une date au format standard Apache/Syslog)
+    
     if ($timeLimit > 0) {
-        // Extrait une date de type [14/Nov/2026:...] ou 2026-11-14T...
         if (preg_match('/\[(\d{2}\/[A-Za-z]{3}\/\d{4}:\d{2}:\d{2}:\d{2})/', $line, $matches) || preg_match('/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/', $line, $matches)) {
             $logTime = strtotime($matches[1]);
             if ($logTime !== false && $logTime < $timeLimit) {
-                continue; // Ignore si le log est trop ancien par rapport au filtre
+                continue; 
             }
         }
     }
@@ -83,7 +78,7 @@ foreach ($lines as $line) {
     $hasResults = true;
     $safeLine = htmlspecialchars($line);
 
-    // Traitement base de données si critique
+    // Traitement base de données si critique (VÉRIFIÉ ET ACTIF)
     if ($isCritical && $idServeur) {
         if (function_exists('traiterLogCritique')) {
             @traiterLogCritique($pdo, $idServeur, $line, $ipServer);
