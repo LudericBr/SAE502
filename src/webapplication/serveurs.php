@@ -22,6 +22,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_server'])) {
         exit();
     }
 }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_update_server'])) {
+    $id = intval($_POST['id_serveur'] ?? 0);
+    $nom = $_POST['nom_serveur'] ?? '';
+    $ip = $_POST['ip_serveur'] ?? '';
+    $protocole = $_POST['protocole'] ?? 'SFTP';
+    $port = intval($_POST['port'] ?? 22);
+    $chemin_log = $_POST['chemin_log'] ?? '';
+    $os = $_POST['os'] ?? 'Linux';
+
+    if ($id > 0 && !empty($nom) && !empty($ip)) {
+        // Assure-toi que la fonction update_server existe bien dans ton fichier Securlog.php
+        if (function_exists('update_server')) {
+            update_server($pdo, $id, $nom, $ip, $protocole, $os, $chemin_log);
+        }
+        header("Location: serveurs.php?status=updated");
+        exit();
+    }
+}   
 
 if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['id'])) {
     $idServeur = intval($_GET['id']);
