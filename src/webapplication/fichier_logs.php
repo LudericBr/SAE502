@@ -58,7 +58,7 @@ if (!empty($serveurs)) {
                 <span class="font-medium">Alertes Intrusion</span>
             </a>
         </nav>
-        <div class="p-4 border-t border-slate-700">
+        <div class="p-4 border-t border-slate-700 flex items-center justify-between">
             <div class="flex items-center">
                 <img src="https://placehold.co/40x40/3b82f6/ffffff?text=AD" alt="Admin" class="w-10 h-10 rounded-full border-2 border-slate-600">
                 <div class="ml-3">
@@ -66,6 +66,10 @@ if (!empty($serveurs)) {
                     <p class="text-xs text-slate-400">Projet SAE</p>
                 </div>
             </div>
+            <!-- Bouton Logout -->
+            <a href="logout.php" title="Se déconnecter" class="text-slate-400 hover:text-red-400 transition-colors p-2 rounded-lg hover:bg-slate-800">
+                <i class="fa-solid fa-right-from-bracket text-lg"></i>
+            </a>
         </div>
     </aside>
     <main class="flex-1 flex flex-col h-screen overflow-hidden">
@@ -173,7 +177,10 @@ if (!empty($serveurs)) {
             if (!currentFile) return;
             const search = document.getElementById('searchInput').value;
             const severity = document.getElementById('severityFilter').value;
-            const url = `get_log.php?file=${encodeURIComponent(currentFile)}&search=${encodeURIComponent(search)}&severity=${encodeURIComponent(severity)}`;
+            const time = document.getElementById('timeFilter').value; // AJOUT : Récupération du filtre temps
+            
+            // AJOUT : Passage du paramètre &time= dans l'URL
+            const url = `get_log.php?file=${encodeURIComponent(currentFile)}&search=${encodeURIComponent(search)}&severity=${encodeURIComponent(severity)}&time=${encodeURIComponent(time)}`;
             
             fetch(url)
                 .then(response => {
