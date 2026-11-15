@@ -6,13 +6,9 @@ if (!isset($_SESSION['user_id'])) {
 }
 require_once("Securlog.php");
 $pdo = Connection();
-// tableau_de_bord.php
-require_once("Securlog.php");
-$pdo = Connection();
 
-// Récupération des statistiques depuis la base de données via nos fonctions
-$navigateursStats = get_navigateurs($pdo); // ex: ['Chrome' => 50, 'Firefox' => 45, 'Opera GX' => 30, 'Safari' => 25]
-$statutsHttpStats  = get_statuts_http($pdo);  // ex: ['Succes (200)' => 1450, 'Redirection (30x)' => 320, ...]
+$navigateursStats = get_navigateurs($pdo);
+$statutsHttpStats  = get_statuts_http($pdo);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
