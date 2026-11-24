@@ -1,106 +1,68 @@
 <?php
-// get_log.php
-require_once("Securlog.php");
-$pdo = Connection();
+// get_log.php : JSON des lignes parsées du log d'un serveur (page Fichiers Logs).
+// Paramètres GET : serveur (ID), search, severity, time.
+// Le chemin du fichier est lu dans FichierLog à partir de l'ID : le navigateur ne choisit jamais un chemin.
+require_once 'Securlog.php';
+activerErreursJson();
+requireLogin(true);
+session_write_close(); // la page interroge cet endpoint toutes les 5 s
 
-$file = $_GET['file'] ?? '';
-$search = strtolower($_GET['search'] ?? '');
-$severity = strtoupper($_GET['severity'] ?? '');
-$timeFilter = $_GET['time'] ?? '24h';
+$idServeur = filter_input(INPUT_GET, 'serveur', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$search    = trim((string)($_GET['search'] ?? ''));
+$severite  = (string)($_GET['severity'] ?? '');
+$periode   = (string)($_GET['time'] ?? 'all');
 
-if (empty($file)) {
-    echo '<span class="text-red-500 font-bold">Erreur : Aucun fichier spécifié.</span>';
-    exit;
+if (!$idServeur) {
+    repondreJson(400, ['erreur' => 'Aucun serveur sélectionné.']);
+}
+// Liste blanche : toute autre valeur est ignorée
+if (!in_array($severite, ['INFO', 'WARNING', 'ERROR', 'CRITICAL'], true)) {
+    $severite = '';
+}
+$periodes = ['24h' => 86400, '7d' => 7 * 86400, '30d' => 30 * 86400];
+$depuis = isset($periodes[$periode]) ? time() - $periodes[$periode] : 0;
+
+$pdo = Connection(false);
+if (!$pdo) {
+    repondreJson(503, ['erreur' => 'Base de données injoignable (' . DB_HOST . ':' . DB_PORT . ').']);
 }
 
-$stmtServ = $pdo->prepare("
-    SELECT Server.ID, Server.IP 
-    FROM Server 
-    JOIN FichierLog ON Server.ID = FichierLog.Id_Serveur 
-    WHERE FichierLog.Chemin = :chemin LIMIT 1
-");
-$stmtServ->execute(['chemin' => $file]);
-$infoServer = $stmtServ->fetch(PDO::FETCH_ASSOC);
-$idServeur = $infoServer['ID'] ?? null;
-$ipServer = $infoServer['IP'] ?? '127.0.0.1';
-
-$rawContent = recupererLogDistant($file);
-
-$lines = explode("\n", $rawContent);
-$lines = array_filter($lines, fn($line) => trim($line) !== '');
-$lines = array_slice($lines, -1000); 
-
-$hasResults = false;
-$now = time();
-
-// Calcul de la limite de temps en secondes (CORRIGÉ)
-$timeLimit = 0;
-if ($timeFilter === '24h') {
-    $timeLimit = $now - (24 * 3600);
-} elseif ($timeFilter === '7d') {
-    $timeLimit = $now - (7 * 24 * 3600);
-} elseif ($timeFilter === '30d') {
-    $timeLimit = $now - (30 * 24 * 3600);
+$serveur = getServeurAvecLog($pdo, $idServeur);
+if (!$serveur) {
+    repondreJson(404, ['erreur' => 'Serveur inconnu.']);
+}
+if (empty($serveur['Chemin'])) {
+    repondreJson(200, ['info' => 'Aucun fichier de log associé à ce serveur (voir Configuration Serveurs).']);
 }
 
-foreach ($lines as $line) {
-    if ($search !== '' && strpos(strtolower($line), $search) === false) {
-        continue;
-    }
-    
-    $lineSeverity = 'INFO';
-    $isCritical = false;
-    
-    if (strpos($line, 'CRITICAL') !== false || strpos($line, ' 500 ') !== false || strpos($line, ' 502 ') !== false || strpos($line, ' 503 ') !== false || strpos($line, 'wp-admin') !== false || strpos($line, 'cmd=') !== false) {
-        $lineSeverity = 'CRITICAL';
-        $isCritical = true;
-    } 
-    elseif (strpos($line, 'ERROR') !== false || strpos($line, ' 400 ') !== false || strpos($line, ' 401 ') !== false || strpos($line, ' 403 ') !== false || strpos($line, ' 404 ') !== false || stripos($line, 'auth') !== false) {
-        $lineSeverity = 'ERROR';
-    } 
-    elseif (strpos($line, 'WARNING') !== false || stripos($line, 'Warning') !== false || strpos($line, ' 301 ') !== false || strpos($line, ' 302 ') !== false || strpos($line, ' 304 ') !== false) {
-        $lineSeverity = 'WARNING';
-    }
-    
-    if ($severity !== '' && $lineSeverity !== $severity) {
-        continue;
-    }
-    
-    if ($timeLimit > 0) {
-        if (preg_match('/\[(\d{2}\/[A-Za-z]{3}\/\d{4}:\d{2}:\d{2}:\d{2})/', $line, $matches) || preg_match('/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})/', $line, $matches)) {
-            $logTime = strtotime($matches[1]);
-            if ($logTime !== false && $logTime < $timeLimit) {
-                continue; 
-            }
-        }
-    }
+$res = recupererLog($serveur['Chemin']);
+if (!$res['ok']) {
+    repondreJson(502, ['erreur' => $res['erreur']]);
+}
 
-    $hasResults = true;
-    $safeLine = htmlspecialchars($line);
-
-    // Traitement base de données si critique (VÉRIFIÉ ET ACTIF)
-    if ($isCritical && $idServeur) {
-        if (function_exists('traiterLogCritique')) {
-            @traiterLogCritique($pdo, $idServeur, $line, $ipServer);
-        }
-    }
-
-    // --- AFFICHAGE AVEC COULEURS ---
-    if ($lineSeverity === 'CRITICAL') {
-        echo '<div class="text-red-500 font-bold bg-red-950/40 px-2 py-0.5 rounded block my-1">' . $safeLine . '</div>';
-    } 
-    elseif ($lineSeverity === 'ERROR') {
-        echo '<div class="text-orange-500 font-bold px-2 py-0.5">' . $safeLine . '</div>';
-    } 
-    elseif ($lineSeverity === 'WARNING') {
-        echo '<div class="text-yellow-400 font-semibold px-2 py-0.5">' . $safeLine . '</div>';
-    } 
-    else {
-        echo '<div class="text-green-400 px-2 py-0.5 hover:bg-slate-800 rounded transition">' . $safeLine . '</div>';
+// Détection + insertion BDD sur TOUTES les lignes lues (pas seulement celles affichées).
+// Si le scan de l'accueil tient déjà le verrou, on affiche sans écrire (il s'en charge).
+$verrou = prendreVerrou($pdo, 2);
+try {
+    $analyse = analyserLignes($verrou ? $pdo : null, $idServeur, $res['lignes']);
+} finally {
+    if ($verrou) {
+        libererVerrou($pdo);
     }
 }
 
-if (!$hasResults) {
-    echo '<span class="text-gray-400 italic">Aucun log ne correspond à vos critères de recherche.</span>';
-}
-?>
+// Filtres d'affichage
+$lignes = array_values(array_filter($analyse['lignes'], function ($l) use ($severite, $depuis, $search) {
+    return ($severite === '' || $l['severite'] === $severite)
+        && ($depuis === 0 || $l['ts'] === null || $l['ts'] >= $depuis)
+        && txtContient($l['brut'], $search);
+}));
+
+repondreJson(200, [
+    'serveur'   => $serveur['Nom'],
+    'chemin'    => $serveur['Chemin'],
+    'total'     => count($res['lignes']),
+    'affichees' => count($lignes),
+    'nouvelles' => $analyse['nouvelles'],
+    'lignes'    => array_slice($lignes, -500), // les 500 plus récentes suffisent à l'écran
+]);

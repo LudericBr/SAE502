@@ -1,0 +1,60 @@
+/* assets/css/style.css
+   Styles communs à toutes les pages. La mise en page vient de Tailwind (CDN),
+   ici uniquement ce que Tailwind ne couvre pas simplement. */
+
+/* Doublon volontaire de la classe Tailwind : modals et messages restent masqués
+   même si le CDN Tailwind ne répond pas (machine sans Internet pendant la démo) */
+.hidden { display: none !important; }
+
+/* Sidebar : masquée sur mobile, affichée à partir de 768px.
+   Géré ici et pas avec "hidden md:flex" : le .hidden !important ci-dessus écraserait md:flex. */
+.sidebar { display: none; }
+@media (min-width: 768px) {
+    .sidebar { display: flex; }
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f3f4f6;
+}
+
+/* --- Barres de défilement fines (tableaux, terminal de logs) --- */
+.scroll-fin::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-fin::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+.scroll-fin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+.scroll-fin::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+.scroll-sombre::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-sombre::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+.scroll-sombre::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+.scroll-sombre::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+/* --- Tableau des logs (page Fichiers Logs) : une ligne par log, une colonne par champ --- */
+.log-table { width: 100%; border-collapse: collapse; }
+.log-table th {
+    position: sticky; top: 0; z-index: 1;
+    padding: 6px 8px; text-align: left;
+    background: #0f172a; color: #cbd5e1;
+    font-size: 11px; text-transform: uppercase; white-space: nowrap;
+}
+.log-table td { padding: 4px 8px; vertical-align: top; border-bottom: 1px solid #1e293b; white-space: nowrap; }
+.log-table td.col-requete { white-space: normal; word-break: break-all; min-width: 260px; }
+.log-table td.col-ua { max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+.log-table tr:hover { background: #1e293b; }
+
+/* Couleur selon la sévérité calculée côté PHP (calculerSeverite) */
+.sev-CRITICAL { background: rgba(127, 29, 29, .45); }
+.sev-CRITICAL td { color: #fca5a5; font-weight: 600; }
+.sev-ERROR td { color: #fb923c; }
+.sev-WARNING td { color: #facc15; }
+.sev-INFO td { color: #86efac; }
+
+/* --- Petites listes "valeur / fréquence" (Top IP, navigateurs) --- */
+.stat-ligne { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 13px; }
+.stat-ligne + .stat-ligne { border-top: 1px solid #f1f5f9; }
+.stat-badge {
+    min-width: 2rem; padding: 2px 8px; border-radius: 9999px;
+    font-size: 11px; font-weight: 700; text-align: center;
+    background: #f1f5f9; color: #475569;
+}
+.stat-ligne:first-child .stat-badge { background: #2563eb; color: #fff; }

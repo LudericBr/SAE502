@@ -1,0 +1,3 @@
+# Les fichiers de includes/ ne doivent jamais être appelés directement depuis le navigateur
+# (config.php contient les identifiants BDD). Nécessite AllowOverride dans la conf Apache.
+Require all denied
