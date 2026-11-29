@@ -15,7 +15,7 @@ const DB_TIMEOUT = 3;             // secondes : évite de bloquer la page si la 
 
 // --- Machine de dev (réception rsyslog UDP 514) ---
 const DEV_IP = '192.168.56.3';
-const API_LOGS_TOKEN = 'MON_TOKEN_SUPER_SECRET'; // partagé entre recupererLogDistant() et api_logs.php
+const API_LOGS_TOKEN = 'fnfueridneivndjjedednveiuvneiun'; // jeton repris de la branche main (partagé entre recupererLogDistant() et api_logs.php)
 
 // Les fichiers de logs sont rangés par rsyslog dans /var/log/remote/docker/<nom-serv>.log.
 // Seuls des .log sous ces dossiers peuvent être lus (anti path traversal).
